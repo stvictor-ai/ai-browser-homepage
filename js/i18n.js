@@ -3,7 +3,7 @@
 
   const DICT = {
     zh: {
-      appTitle: 'CommandTab · AI 时代个人中控主页',
+      appTitle: 'AI Browser Homepage · DIY AI 浏览器主页',
       greetNight: '深夜专注 · 保持节奏',
       greetMorning: '早安 · 开启高效一天',
       greetNoon: '午间节奏 · 保持敏锐',
@@ -77,7 +77,7 @@
       lblUrl: '网址 URL',
       lblDesc: '简短描述',
       lblCategory: '所属分组',
-      settingsTitle: '⚙️ CommandTab 全局设置',
+      settingsTitle: '⚙️ AI 浏览器主页 · 全局设置',
       setSecGeneral: '通用与角色模板',
       setLang: '界面语言 / Language',
       setPreset: '一键切换工作台预设模板',
@@ -101,7 +101,7 @@
       setAiKey: 'API Key（仅保存在你本机浏览器 localStorage，绝不上传）',
       setSecAppearance: '外观与自定义壁纸',
       setWallpaper: '自定义背景壁纸 URL（留空使用动态极光网格）',
-      onboardingTitle: '✨ 欢迎使用 CommandTab · 选择你的初始工作台',
+      onboardingTitle: '✨ 欢迎使用 AI 浏览器主页 · 选择你的 DIY 模板',
       onboardingSub: '零后端、零配置，随时可在右上角「设置」中自由开关任何模块或导入你自己的 Chrome 书签。',
       onboardStart: '开始使用',
       feedAihot: 'AIHOT · AI 实时热榜',
@@ -117,7 +117,7 @@
       organizeReport: '智能整理完成'
     },
     en: {
-      appTitle: 'CommandTab · AI-Era Browser Command Center',
+      appTitle: 'AI Browser Homepage · DIY AI Startpage',
       greetNight: 'Late Night Focus · Stay Sharp',
       greetMorning: 'Good Morning · Ship Something Great',
       greetNoon: 'Midday Flow · Keep Momentum',
@@ -191,7 +191,7 @@
       lblUrl: 'URL',
       lblDesc: 'Subtitle',
       lblCategory: 'Category',
-      settingsTitle: '⚙️ CommandTab Settings',
+      settingsTitle: '⚙️ AI Browser Homepage Settings',
       setSecGeneral: 'General & Workspace Presets',
       setLang: 'Language / 界面语言',
       setPreset: 'Switch Workspace Starter Preset',
@@ -215,7 +215,7 @@
       setAiKey: 'API Key (stored strictly in local browser storage, never uploaded)',
       setSecAppearance: 'Appearance & Wallpaper',
       setWallpaper: 'Custom Background Image URL (leave blank for animated Aurora grid)',
-      onboardingTitle: '✨ Welcome to CommandTab · Pick Your Workspace',
+      onboardingTitle: '✨ Welcome to AI Browser Homepage · Pick Your DIY Preset',
       onboardingSub: 'Zero backend, 100% local-first. Customize every widget anytime in Settings or sync live with Chrome Bookmarks.',
       onboardStart: 'Launch Workspace',
       feedAihot: 'AIHOT · Live AI Trends',

@@ -1157,7 +1157,7 @@
     }).join('');
 
     attachImgFallbacks(grid);
-    document.getElementById('statsLabel').textContent = `CommandTab · ${allBookmarks().length} Bookmarks`;
+    document.getElementById('statsLabel').textContent = `AI Browser Homepage · ${allBookmarks().length} Bookmarks`;
 
     grid.querySelectorAll('[data-visit-id]').forEach(el => {
       el.addEventListener('click', () => recordVisit(el.dataset.visitId));
@@ -1834,7 +1834,7 @@
       const blob = new Blob([JSON.stringify(state.categories, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'commandtab-backup.json';
+      a.download = 'ai-browser-homepage-backup.json';
       a.click();
     });
   });

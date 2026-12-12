@@ -1,11 +1,11 @@
-# CommandTab ⚡（中文文档）
+# AI 浏览器主页 · DIY 个人起始页 (AI Browser Homepage) ⚡
 
-> **零配置、零后端、100% 本地隐私优先的 AI 时代浏览器个人中控台 & 新标签页扩展。**
-> 装上即可把杂乱的 Chrome 书签与浏览历史，自动变成集成「多 AI 指令框 + 页内 Ollama/大模型流式问答 + 多源实时热榜 + 本地开发端口雷达 + Raycast 级极客工具」的专属工作台。
+> **告别广告满屏的传统浏览器主页！零配置、零后端、100% 本地隐私优先的 DIY AI 浏览器主页 & Chrome 新标签页扩展。**
+> 装上即可把杂乱的 Chrome 书签与浏览历史，自动变成集成「多 AI 指令框 + 页内 Ollama/大模型流式问答 + 多源实时热榜 + 本地开发端口雷达 + Raycast 级极客工具」的专属浏览器主页。
 
-[在线 Live Demo](https://stvictor-ai.github.io/command-tab/) · [English README](./README.md) · **零第三方依赖** · **Chrome Manifest V3** · **毫秒级秒开** · **MIT 开源协议**
+[在线 Live Demo](https://stvictor-ai.github.io/ai-browser-homepage/) · [English README](./README.md) · **零第三方依赖** · **Chrome Manifest V3** · **毫秒级秒开** · **MIT 开源协议**
 
-![CommandTab 预览](./assets/preview.png)
+![AI 浏览器主页预览](./assets/preview.png)
 
 ---
 
@@ -39,10 +39,10 @@
 ### 方式一：作为 Chrome / Edge / Arc 扩展加载（推荐 · 开启书签自动同步）
 1. 克隆或下载本仓库：
    ```bash
-   git clone https://github.com/stvictor-ai/command-tab.git
+   git clone https://github.com/stvictor-ai/ai-browser-homepage.git
    ```
 2. 打开浏览器 `chrome://extensions`，开启右上角 **「开发者模式」**。
-3. 点击左上角 **「加载已解压的扩展程序」**，选择 `command-tab` 目录即可。
+3. 点击左上角 **「加载已解压的扩展程序」**，选择 `ai-browser-homepage` 目录即可。
 
 ### 方式二：GitHub Pages 在线部署 / 本地单页直开
 - Fork 本仓库并在 GitHub **Settings → Pages** 开启部署（已内置 GitHub Actions 自动部署与 Release 打包工作流），即可获得免安装的在线个人主页与 Live Demo。

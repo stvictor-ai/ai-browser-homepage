@@ -1,21 +1,21 @@
-# CommandTab ⚡
+# AI Browser Homepage ⚡
 
-> **Zero-config, 100% local-first AI-era browser command center & New Tab extension.**
-> Turn your messy Chrome bookmarks and browsing history into a fast, keyboard-driven AI workspace with live feeds, inline Ollama/LLM streaming, instant developer micro-tools, and localhost port radar.
+> **DIY AI Browser Homepage & Chrome New Tab Extension (DIY AI 浏览器主页) — Zero-config, 100% local-first.**
+> Replace traditional ad-bloated browser homepages with a fast, DIY AI command center: live Chrome bookmarks & history sync, multi-AI bar, inline Ollama/LLM streaming, real-time tech/crypto feeds, instant developer tools & localhost port radar.
 
-[Live Demo](https://stvictor-ai.github.io/command-tab/) · [简体中文文档](./README.zh-CN.md) · **Zero Dependencies** · **Manifest V3** · **< 25ms Load** · **MIT License**
+[Live Demo](https://stvictor-ai.github.io/ai-browser-homepage/) · [简体中文文档](./README.zh-CN.md) · **Zero Dependencies** · **Manifest V3** · **< 25ms Load** · **MIT License**
 
-![CommandTab Preview](./assets/preview.png)
+![AI Browser Homepage Preview](./assets/preview.png)
 
 ---
 
-## ✨ Why CommandTab?
+## ✨ Why AI Browser Homepage?
 
 Most open-source browser startpages fall into two extremes:
 - **Aesthetic minimal tabs** (*Bonjourr*, *Tabliss*) look great, but lack live intelligence feeds, developer tools, and automatic Chrome bookmark organization.
 - **Self-hosted homelab dashboards** (*Glance*, *Homepage*) are powerful, but require running Docker containers and editing hundreds of lines of YAML.
 
-**CommandTab** bridges both worlds in **pure, dependency-free vanilla HTML/CSS/JS** — running either as a **Chrome / Edge / Brave / Arc New Tab Extension** (with live `⌘D` bookmark & history sync) or as a **standalone static page / GitHub Pages site** with zero build step.
+**AI Browser Homepage** bridges both worlds in **pure, dependency-free vanilla HTML/CSS/JS** — running either as a **Chrome / Edge / Brave / Arc New Tab Extension** (with live `⌘D` bookmark & history sync) or as a **standalone DIY browser homepage / GitHub Pages site** with zero build step.
 
 ---
 
@@ -57,17 +57,17 @@ Most open-source browser startpages fall into two extremes:
 
 1. Clone or download this repository:
    ```bash
-   git clone https://github.com/stvictor-ai/command-tab.git
+   git clone https://github.com/stvictor-ai/ai-browser-homepage.git
    ```
 2. Open `chrome://extensions` in your browser and enable **Developer mode** (top-right).
-3. Click **Load unpacked** and select the `command-tab` folder.
+3. Click **Load unpacked** and select the `ai-browser-homepage` folder.
 4. Open a New Tab (`⌘T` / `Ctrl+T`) — you're live!
 
 ### Option 2: GitHub Pages / Static Web Demo (Zero Install)
 
 1. Fork this repository on GitHub.
 2. Go to **Settings → Pages** and deploy from the `main` branch (or let the included GitHub Actions workflow deploy automatically).
-3. Set your published `https://stvictor-ai.github.io/command-tab/` URL (or local `file:///.../index.html`) as your browser homepage.
+3. Set your published `https://stvictor-ai.github.io/ai-browser-homepage/` URL (or local `file:///.../index.html`) as your browser homepage.
 
 ---
 

@@ -34,8 +34,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Zip Chrome Extension
         run: |
-          zip -r commandtab-extension.zip manifest.json index.html styles.css icons js LICENSE README.md
+          zip -r ai-browser-homepage-extension.zip manifest.json index.html styles.css icons js LICENSE README.md
       - name: Upload Release Asset
         uses: softprops/action-gh-release@v2
         with:
-          files: commandtab-extension.zip
+          files: ai-browser-homepage-extension.zip

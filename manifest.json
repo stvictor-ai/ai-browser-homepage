@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "CommandTab — AI & Builder New Tab",
-  "short_name": "CommandTab",
+  "name": "AI Browser Homepage — DIY AI 浏览器主页",
+  "short_name": "AI Homepage",
   "version": "1.0.0",
   "description": "Zero-config AI-era browser command center: live Chrome bookmarks & history sync, multi-AI bar, inline Ollama/LLM copilot, real-time feeds & localhost radar.",
   "chrome_url_overrides": {
