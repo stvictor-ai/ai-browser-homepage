@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "CommandTab — AI & Builder New Tab",
+  "short_name": "CommandTab",
+  "version": "1.0.0",
+  "description": "Zero-config AI-era browser command center: live Chrome bookmarks & history sync, multi-AI bar, inline Ollama/LLM copilot, real-time feeds & localhost radar.",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": [
+    "bookmarks",
+    "topSites",
+    "history",
+    "favicon",
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

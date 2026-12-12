@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+*.pem
+*.crx
+dist/
+build/
+node_modules/
+chrome-data/
+*personal*.json
+*backup*.json
+.env
+.env.*
