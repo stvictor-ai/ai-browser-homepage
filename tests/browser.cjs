@@ -29,6 +29,18 @@ const { chromium } = require('playwright-core'),
     await p.waitForTimeout(500);
     assert(await p.evaluate(() => !!chrome.bookmarks));
     if (await p.isVisible('#closeOnboardingBtn')) await click('#closeOnboardingBtn');
+    await click('#setHome');
+    if (process.env.CAPTURE) await p.screenshot({ path: root + '/assets/home.png' });
+    for (const [button, route] of [
+      ['homeAppearance', 'appearance'],
+      ['homeStartup', 'onStartup'],
+    ]) {
+      const [tab] = await Promise.all([ctx.waitForEvent('page'), click('#' + button)]);
+      await tab.waitForURL('chrome://settings/' + route + '*');
+      console.log('Opened', tab.url());
+      await tab.close();
+    }
+    await click('#homeClose');
     async function add(title, remote = false) {
       await click('#addBookmarkBtn');
       await fill('#bmTitleInput', title);
@@ -73,12 +85,30 @@ const { chromium } = require('playwright-core'),
       outbound.push(r.request().url());
       r.abort();
     });
+    await p.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (value) => {
+            window.copied = value;
+          },
+        },
+      }),
+    );
     await p.goto('file://' + root + '/index.html');
-    await click('#closeOnboardingBtn');
+    assert(!(await p.isVisible('#closeOnboardingBtn')));
+    await click('#setHome');
+    assert((await p.inputValue('#homeURL')).startsWith('file://'));
+    assert.equal(await p.evaluate(() => window.copied), p.url());
+    await click('#homeClose');
     await p.mouse.move(2, 2);
     await p.waitForTimeout(450);
     assert.equal(outbound.length, 0);
     if (process.env.CAPTURE) await p.screenshot({ path: root + '/assets/preview.png' });
+    assert(
+      await p.evaluate(
+        () => new Set([...document.querySelectorAll('.engine-pill')].map((el) => el.offsetTop)).size === 1,
+      ),
+    );
     await click('#openStudio');
     await p.check('#widgets .widget-row:nth-child(4) input');
     await p.click('#widgets .widget-row:nth-child(4) button');
@@ -86,11 +116,15 @@ const { chromium } = require('playwright-core'),
     await click('#studioClose');
     await p.reload();
     await wait('#zones');
-    assert.equal(await p.evaluate(() => JSON.parse(localStorage.cmdtab_v1_config).layout.order[2]), 'zones');
+    assert.equal(
+      await p.evaluate(() => JSON.parse(localStorage.cmdtab_v1_config).layout.order[2]),
+      'zones',
+    );
     await p.setViewportSize({ width: 390, height: 844 });
     if (process.env.CAPTURE) await p.screenshot({ path: root + '/assets/mobile.png', fullPage: false });
     await p.setViewportSize({ width: 1280, height: 800 });
     await add('Test');
+    await click('#moreBtn');
     await click('#openOnboardingBtn');
     await click('[data-preset-pick="minimal_zen"]');
     await click('#applyOnboardingBtn');
@@ -113,7 +147,9 @@ const { chromium } = require('playwright-core'),
     await wait('#inlineAiBody strong');
     await fill('#follow', 'test');
     await p.press('#follow', 'Enter');
-    await wait('#inlineAiBody strong:nth-match(2)'.replace('strong:nth-match(2)', 'div:nth-child(4) strong'));
+    await wait(
+      '#inlineAiBody strong:nth-match(2)'.replace('strong:nth-match(2)', 'div:nth-child(4) strong'),
+    );
     assert.equal(await p.evaluate(() => calls[1].messages.length), 4);
     await fill('#commandInput', '/find my site');
     await p.press('#commandInput', 'Enter');

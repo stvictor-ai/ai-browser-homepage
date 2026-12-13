@@ -20,24 +20,14 @@
     <!-- Top HUD Bar -->
     <header class="topbar">
       <div class="hud-left">
-        <div class="clock-group">
-          <div>
-            <span class="clock-time" id="clockTime">--:--</span>
-            <span class="clock-sec" id="clockSec">00</span>
-          </div>
-          <div class="clock-meta">
-            <div class="clock-greeting" id="clockGreeting">AI Browser Homepage</div>
-            <div class="clock-date" id="clockDate">...</div>
-          </div>
-        </div>
-
+        <strong class="wordmark"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="white" fill-opacity=".14"/><path d="M4 21L12 10 20 21M15.5 16L19.5 11 28 21H4" stroke="white" stroke-width="2" stroke-linejoin="round"/><circle cx="23" cy="8.5" r="2" fill="#ffddab"/></svg>AI Homepage</strong>
         <button type="button" class="hud-capsule" id="weatherCapsule" title="Click to switch city">
           <span id="weatherIcon">⛅</span>
           <span id="weatherText">--°C</span>
         </button>
 
         <button type="button" class="hud-capsule" id="pomodoroCapsule" title="Click: start/pause · Double-click: reset">
-          <span>⏱</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="14" r="8"/><path d="M12 9v5l3 2M9 2h6M12 2v4M18 8l2-2"/></svg>
           <span id="pomodoroText">25:00</span>
         </button>
 
@@ -45,8 +35,26 @@
         <div class="localhost-radar" id="localhostRadar"></div>
       </div>
 
-      <div class="topbar-right"><button class="icon-btn" id="openStudio" data-zh="⊞ 布局" data-en="⊞ Layout"></button>
-        <button type="button" class="hud-capsule" id="syncStatusCapsule">
+      <div class="topbar-right">
+        <button id="setHome" class="icon-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></svg><span data-zh="设为主页" data-en="Set as home"></span></button><button class="icon-btn" id="openStudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10H21 M10 10V21"/></svg><span data-zh="布局" data-en="Layout"></span></button>
+        <button type="button" class="icon-btn" id="openMemoBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span data-i18n="btnMemo">速记</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="openSettingsBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span data-i18n="btnSettings">设置</span>
+        </button>
+
+
+    <button id="moreBtn" class="icon-btn" popovertarget="moreMenu" aria-label="More">•••</button>
+      <div id="moreMenu" popover><button class="icon-btn" id="extraAdd" data-i18n="btnAdd"></button><div class="theme-switcher" id="themeSwitcher">
+          <button type="button" class="theme-dot-btn active" data-theme-id="aurora" data-i18n="themeAurora">极光</button>
+          <button type="button" class="theme-dot-btn" data-theme-id="cyber" data-i18n="themeCyber">赛博</button>
+          <button type="button" class="theme-dot-btn" data-theme-id="mocha" data-i18n="themeMocha">摩卡</button>
+          <button type="button" class="theme-dot-btn" data-theme-id="glacier" data-i18n="themeGlacier">冰川</button>
+        </div><button type="button" class="hud-capsule" id="syncStatusCapsule">
           <span class="status-dot" id="syncStatusDot"></span>
           <span id="syncStatusText">Sync</span>
         </button>
@@ -61,37 +69,27 @@
           <span data-i18n="btnIntel">情报流</span>
         </button>
 
-        <button type="button" class="icon-btn" id="openMemoBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          <span data-i18n="btnMemo">速记</span>
-        </button>
-
-        <button type="button" class="icon-btn" id="addBookmarkBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          <span data-i18n="btnAdd">添加</span>
-        </button>
-
         <button type="button" class="icon-btn" id="langSwitchBtn" title="Switch Language (中文 / English)">EN</button>
 
-        <button type="button" class="icon-btn" id="openSettingsBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
-          <span data-i18n="btnSettings">设置</span>
-        </button>
-
-        <div class="theme-switcher" id="themeSwitcher">
-          <button type="button" class="theme-dot-btn active" data-theme-id="aurora" data-i18n="themeAurora">极光</button>
-          <button type="button" class="theme-dot-btn" data-theme-id="cyber" data-i18n="themeCyber">赛博</button>
-          <button type="button" class="theme-dot-btn" data-theme-id="mocha" data-i18n="themeMocha">摩卡</button>
-          <button type="button" class="theme-dot-btn" data-theme-id="glacier" data-i18n="themeGlacier">冰川</button>
-        </div>
-      </div>
+        </div></div>
     </header>
 
     <!-- Pluggable Live Crypto Market Pulse Strip -->
     <section class="market-strip" id="marketStrip"></section>
 
     <!-- AI Era Command Center -->
-    <section class="command-section">
+    <section class="command-section"><div class="clock-group">
+          <div>
+            <span class="clock-time" id="clockTime">--:--</span>
+            <span class="clock-sec" id="clockSec">00</span>
+          </div>
+          <div class="clock-meta">
+            <div class="clock-greeting" id="clockGreeting">AI Browser Homepage</div>
+            <div class="clock-date" id="clockDate">...</div>
+          </div>
+        </div>
+
+
       <div class="engine-bar" id="engineBar"></div>
       <div class="search-shell">
         <form class="search-row" id="commandForm" autocomplete="off">
@@ -99,8 +97,8 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </span>
           <input type="text" class="search-input" id="commandInput" autofocus />
-          <span class="kbd-hint">⌘K</span>
-          <button type="submit" class="search-go" id="commandGo" data-i18n="btnGo">执行</button>
+          <span class="kbd-hint">⌘ K</span>
+          <button type="submit" class="search-go" id="commandGo" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12H20 M13 5L20 12 13 19"/></svg></button>
         </form>
         <div class="command-dropdown" id="commandDropdown"></div>
       </div>
@@ -123,13 +121,7 @@
         </div>
       </div>
 
-      <div class="command-tips">
-        <span data-zh="/find 自然语言找书签" data-en="/find Search bookmarks"></span><span data-i18n="tipFocus">/ 聚焦</span>
-        <span data-i18n="tipSwitch">Tab 切引擎</span>
-        <span data-i18n="tipHotkey">⌥1~0 秒开置顶</span>
-        <span data-i18n="tipCalc">支持算式 / 时间戳 / Base64</span>
-        <span data-i18n="tipAi">/ask 页内流式问答</span>
-      </div>
+
     </section>
 
     <!-- Quick Access Dock -->
@@ -140,16 +132,16 @@
             <button type="button" class="dock-tab active" data-dock-mode="pinned" data-i18n="dockPinned">📌 高频置顶（可拖拽）</button>
             <button type="button" class="dock-tab" data-dock-mode="frequent" id="frequentDockTab" data-i18n="dockFrequent">🔥 历史高频</button>
           </div>
-          <button id="aiSort" class="refresh-mini" data-zh="AI 分类" data-en="AI groups"></button><button type="button" class="refresh-mini" id="smartOrganizeBtn" data-i18n="btnOrganizeBm">🧹 智能整理书签</button>
+
         </div>
 
-        <div class="scene-tabs" id="sceneTabs">
-          <button type="button" class="scene-tab active" data-scene="all" data-i18n="sceneAll">全部看板</button>
-          <button type="button" class="scene-tab" data-scene="ai" data-i18n="sceneAi">🤖 AI 与开发</button>
-          <button type="button" class="scene-tab" data-scene="web3" data-i18n="sceneWeb3">📈 市场与交易</button>
-          <button type="button" class="scene-tab" data-scene="ops" data-i18n="sceneOps">⚙️ 效率与工具</button>
-        </div>
-      </div>
+
+<button type="button" class="icon-btn" id="addBookmarkBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="btnAdd">添加</span>
+        </button>
+
+              </div>
 
       <div class="dock-grid" id="dockGrid"></div>
     </section>
@@ -212,7 +204,12 @@
     <!-- Main Bento Workspace -->
     <section id="zones" hidden></section>
     <section id="focus" hidden><strong data-zh="今日重点" data-en="Daily focus"></strong><input class="search-input" id="dailyGoal" maxlength="180" placeholder="…"></section>
-    <main class="bento-grid" id="bentoGrid"></main>
+    <main id="library"><div class="library-head"><div class="scene-tabs" id="sceneTabs">
+          <button type="button" class="scene-tab active" data-scene="all" data-i18n="sceneAll">全部看板</button>
+          <button type="button" class="scene-tab" data-scene="ai" data-i18n="sceneAi">🤖 AI 与开发</button>
+          <button type="button" class="scene-tab" data-scene="web3" data-i18n="sceneWeb3">📈 市场与交易</button>
+          <button type="button" class="scene-tab" data-scene="ops" data-i18n="sceneOps">⚙️ 效率与工具</button>
+        </div><div class="tools"><button id="aiSort" class="refresh-mini" data-zh="AI 分类" data-en="AI groups"></button><button type="button" class="refresh-mini" id="smartOrganizeBtn" data-i18n="btnOrganizeBm">🧹 智能整理书签</button></div></div><div class="bento-grid" id="bentoGrid"></div></main>
 
     <!-- Footer -->
     <footer class="footer">
@@ -253,7 +250,13 @@
       <div class="drawer-title" data-i18n="settingsTitle">⚙️ AI Browser Homepage 全局设置</div>
       <button type="button" class="icon-btn" id="closeSettingsBtn" data-i18n="btnClose">关闭</button>
     </div>
-    <div class="settings-body">
+    <div class="settings-body"><details><summary data-zh="快捷指令" data-en="Shortcuts"></summary><div class="command-tips" id="shortcuts">
+        <span data-zh="/find 自然语言找书签" data-en="/find Search bookmarks"></span><span data-i18n="tipFocus">/ 聚焦</span>
+        <span data-i18n="tipSwitch">Tab 切引擎</span>
+        <span data-i18n="tipHotkey">⌥1~0 秒开置顶</span>
+        <span data-i18n="tipCalc">支持算式 / 时间戳 / Base64</span>
+        <span data-i18n="tipAi">/ask 页内流式问答</span>
+      </div></details>
       <div class="settings-group">
         <label class="check-row"><span data-zh="本地模式 · 停止联网组件和端口检测" data-en="Local only · disable online widgets and radar"></span><input type="checkbox" id="localOnly"></label>
         <small data-zh="关闭后天气和已启用组件会联网。RSS 地址会发给 rss2json。搜索和打开链接由你主动触发。" data-en="When off, weather and enabled widgets go online. RSS URLs go to rss2json. Searches and links are user-initiated."></small>
@@ -425,6 +428,15 @@
     <footer><button class="btn" id="studioSettings" data-zh="设置" data-en="Settings"></button><button id="resetLayout" class="btn" data-zh="还原" data-en="Reset"></button><label class="btn"><span data-zh="导入模板" data-en="Import"></span><input id="readLayout" type="file" accept=".json" hidden></label><button id="shareLayout" class="btn primary" data-zh="分享模板" data-en="Export"></button></footer>
   </dialog>
   <script src="js/workspace.js"></script>
-  <script src="js/app.js"></script>
+  <dialog id="homeDialog">
+      <div class="home-title"><strong data-zh="设为浏览器主页" data-en="Set as browser homepage"></strong><button class="icon-btn" id="homeClose" aria-label="Close">✕</button></div>
+      <p id="homeIntro"></p>
+      <div class="home-copy"><input readonly id="homeURL" aria-label="Homepage URL"><button class="btn primary" id="copyHome" data-zh="复制地址" data-en="Copy URL"></button></div>
+      <section><button class="btn" id="homeAppearance"></button><p id="appearanceHint"></p></section>
+      <section><button class="btn" id="homeStartup"></button><p id="startupHint"></p></section>
+      <small id="homeStatus" role="status"></small>
+    </dialog>
+    <script src="js/home.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>

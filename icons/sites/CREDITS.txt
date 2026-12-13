@@ -1,0 +1,3 @@
+AI icons from LobeHub Icons 1.107.0 (MIT, see LICENSE.txt). Other site icons from Simple Icons (CC0). All trademarks belong to their respective owners.
+https://github.com/lobehub/lobe-icons
+https://simpleicons.org/

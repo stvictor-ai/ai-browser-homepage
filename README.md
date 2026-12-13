@@ -1,10 +1,16 @@
-# AI Browser Homepage 2.0
+# AI Browser Homepage 2.1
 
 [简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [Layouts](templates) · [Store kit](store/LISTING.md)
 
 A keyboard-friendly new tab for bookmarks, searches, optional AI and daily focus. Local mode is enabled by default. No build step or runtime dependencies.
 
 ![New tab](assets/preview.png)
+
+## Set as home
+
+The installed extension replaces the New Tab page. Pin its toolbar icon to open the dashboard in one click. Use Set as home to open Chrome's Appearance or On startup settings, then choose the New Tab page for either. The extension does not change these preferences automatically.
+
+On the web or a local file, Set as home copies the page URL. Paste it into the browser's custom homepage or startup preferences. Keep local files in a stable directory. Use the top-right ••• menu for themes, language and presets.
 
 ## Install
 

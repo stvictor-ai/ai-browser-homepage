@@ -1,6 +1,6 @@
 # AI Browser Homepage privacy notice
 
-Version 2.0.0 · 13 December 2026
+Version 2.1.0 · 13 December 2026
 
 The project has no analytics, developer-operated data service or advertising SDK. The web host may log page requests. Each browser profile and origin has its own storage. Chrome's own bookmark synchronization is governed by the user's browser settings.
 
@@ -9,6 +9,10 @@ The project has no analytics, developer-operated data service or advertising SDK
 The extension reads HTTP(S) bookmarks to show folders, recent links and search results. Creating a Chrome bookmark requires selecting the Chrome option. Changes and deletion of originals require confirmation. Hiding a link changes only this dashboard. The favicon permission loads icons through the browser. Optional history access is requested when selecting Frequent. Up to 250 recent results from the last 30 days are ranked in memory. Declining leaves local usage counts available.
 
 Local storage holds preferences, bookmark copies and backups, hidden IDs, pins, visits, notes, daily focus, wallpaper, cached results and any configured API key in plaintext. The application does not sync these settings to a developer server. Older versions could write settings excluding the key to Chrome Sync. This release does not erase historical sync data. AI conversations are held in the current page. Clear chat or close the tab to discard them. Remove site data or uninstall to remove the current local store. This does not delete browser bookmarks, exported files, historical cloud copies or service logs.
+
+## Home controls
+
+The toolbar action opens the bundled dashboard. Setup links open browser settings without writing homepage or startup preferences. In the web version, selecting Set as home copies the page address without the query or fragment. Site icons and the default landscape are bundled locally.
 
 ## Connections you control
 

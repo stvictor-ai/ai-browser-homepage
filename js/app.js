@@ -229,7 +229,19 @@
     } catch {}
   }
 
+  const siteIcons = new Map(Object.entries({
+    'chatgpt.com':'openai','claude.ai':'claude','chat.deepseek.com':'deepseek',
+    'perplexity.ai':'perplexity','grok.com':'grok','aistudio.google.com':'aistudio',
+    'openrouter.ai':'openrouter','huggingface.co':'huggingface','github.com':'github',
+    'x.com':'x','news.ycombinator.com':'ycombinator','youtube.com':'youtube',
+    'mail.google.com':'gmail','notion.so':'notion','linear.app':'linear','figma.com':'figma',
+    'producthunt.com':'producthunt','vercel.com':'vercel','dash.cloudflare.com':'cloudflare',
+    'supabase.com':'supabase','npmjs.com':'npm','ollama.com':'ollama','binance.com':'binance',
+    'tradingview.com':'tradingview'
+  }));
   function resolveIconForUrl(url, existingIcon = '') {
+    const icon = siteIcons.get(getHost(url));
+    if (icon) return 'icons/sites/' + icon + '.svg';
     if (existingIcon?.startsWith('data:image/')) return existingIcon;
     if (IS_CHROME_EXT && chrome.runtime?.getURL) {
       return chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`);
@@ -1084,8 +1096,21 @@
       </button>
     `).join('');
 
+    const logos={google:'google',chatgpt:'openai',claude:'claude',perplexity:'perplexity',deepseek:'deepseek',github:'github',x:'x'};
+    for(const button of bar.children){
+      const logo=logos[button.dataset.engine];
+      if(!logo)continue;
+      const img=document.createElement('img');
+      img.src='icons/sites/'+logo+'.svg';
+      img.alt='';
+      button.firstElementChild.replaceWith(img);
+    }
     const active = engines.find(e => e.id === config.engine) || engines[0];
-    document.getElementById('commandInput').placeholder = active.placeholder;
+    $('commandInput').placeholder = active.placeholder;
+    for (const id of ['openSettingsBtn','openMemoBtn','openStudio','setHome']){
+      $(id).title=$(id).textContent.trim();
+      $(id).setAttribute('aria-label',$(id).title);
+    }
 
     bar.querySelectorAll('.engine-pill').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1345,7 +1370,7 @@
     }).join('');
 
     attachImgFallbacks(grid);
-    document.getElementById('statsLabel').textContent = `AI Browser Homepage · ${allBookmarks().length} Bookmarks`;
+    $('statsLabel').textContent = allBookmarks().length + tr(' 个书签',' bookmarks');
 
     grid.querySelectorAll('[data-visit-id]').forEach(el => {
       el.addEventListener('click', () => recordVisit(el.dataset.visitId));
@@ -1586,11 +1611,6 @@
     setInterval(updateClock, 1000);
     setInterval(pingLocalhostRadar, 18000);
     document.addEventListener('visibilitychange',()=>{ if (!document.hidden) pingLocalhostRadar(); });
-    if (!localStorage.getItem('homepage_welcome') && !localStorage.getItem(STORAGE_KEYS.config)) {
-      openOnboardingModal();
-      localStorage.setItem('homepage_welcome','1');
-    }
-
     // Dynamic Bookmarklet (zero hardcoded personal file paths!)
     const baseHref = location.href.split('?')[0].split('#')[0];
     const bmJs = `javascript:(function(){window.open('${baseHref}#add=1&title='+encodeURIComponent(document.title)+'&url='+encodeURIComponent(location.href),'_blank');})();`;

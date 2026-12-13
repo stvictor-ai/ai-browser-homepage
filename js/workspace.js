@@ -8,7 +8,7 @@ window.Workspace = (() => {
     ['focus', '#focus', '今日重点', 'Daily focus'],
     ['market', '#marketStrip', '行情', 'Markets'],
     ['intel', '#intelSection', '双栏资讯', 'News'],
-    ['library', '#bentoGrid', '书签分组', 'Bookmarks'],
+    ['library', '#library', '书签分组', 'Bookmarks'],
   ];
   const ids = registry.map((r) => r[0]);
   const defaults = { order: ids, hidden: ['zones', 'focus'], columns: 2, opacity: 72, scale: 100 };
