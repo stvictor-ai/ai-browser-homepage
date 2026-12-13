@@ -283,7 +283,7 @@
   // ---------------------------------------------------------
   // 4. Inline Streaming LLM Client (Ollama NDJSON + OpenAI SSE)
   // ---------------------------------------------------------
-  async function streamInlineAi({ provider, endpoint, apiKey, model, prompt, onChunk, onDone, onError, signal }) {
+  async function streamInlineAi({ provider, endpoint, apiKey, model, prompt, history = [], onChunk, onDone, onError, signal }) {
     try {
       if (provider === 'ollama') {
         const base = (endpoint || 'http://127.0.0.1:11434').replace(/\/+$/, '');
@@ -294,8 +294,8 @@
             model: model || 'qwen2.5',
             stream: true,
             messages: [
-              { role: 'system', content: 'You are a concise, sharp AI assistant embedded inside CommandTab browser command center.' },
-              { role: 'user', content: prompt }
+              { role: 'system', content: 'You are a concise, sharp AI assistant embedded inside AI Browser Homepage command center.' },
+              ...history, { role: 'user', content: prompt }
             ]
           }),
           signal
@@ -306,8 +306,8 @@
         let buf = '';
         while (true) {
           const { value, done } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
+          if (done && !buf) break;
+          buf += done ? dec.decode() + '\n' : dec.decode(value, { stream: true });
           const lines = buf.split('\n');
           buf = lines.pop() || '';
           for (const line of lines) {
@@ -334,8 +334,8 @@
           model: model || 'gpt-4o-mini',
           stream: true,
           messages: [
-            { role: 'system', content: 'You are a concise, sharp AI assistant embedded inside CommandTab browser command center.' },
-            { role: 'user', content: prompt }
+            { role: 'system', content: 'You are a concise, sharp AI assistant embedded inside AI Browser Homepage command center.' },
+            ...history, { role: 'user', content: prompt }
           ]
         }),
         signal
@@ -351,8 +351,8 @@
       let buf = '';
       while (true) {
         const { value, done } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
+        if (done && !buf) break;
+        buf += done ? dec.decode() + '\n' : dec.decode(value, { stream: true });
         const lines = buf.split('\n');
         buf = lines.pop() || '';
         for (const line of lines) {

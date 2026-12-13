@@ -781,3 +781,9 @@ button, input, textarea, select { font-family: inherit; color: inherit; }
 .bm-item:focus-within .bm-actions{opacity:1;pointer-events:auto}
 @media(hover:none){.bm-actions{position:static;transform:none;opacity:1;pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#followForm{display:flex;gap:10px;border-top:1px solid var(--border);padding-top:12px;margin-top:14px}
+.ai-question{color:var(--cyan);font-weight:600;margin:10px 0 5px}
+.inline-ai-body{overflow-wrap:anywhere}
+.inline-ai-body pre{background:var(--bg-chip);padding:14px;overflow:auto;border-radius:10px}
+.inline-ai-body pre button{float:right}
+.inline-ai-body a{color:var(--cyan)}

@@ -110,11 +110,12 @@
         <div class="inline-ai-head">
           <span id="inlineAiTitle" data-i18n="aiCopilotTitle">⚡ 页内 AI 助手</span>
           <div style="display:flex;gap:6px">
-            <button type="button" class="refresh-mini" id="copyAiOutBtn" data-i18n="btnCopy">复制</button>
+            <button id="resetChat" class="refresh-mini" data-zh="清空" data-en="Clear"></button><button type="button" class="refresh-mini" id="copyAiOutBtn" data-i18n="btnCopy">复制</button>
             <button type="button" class="refresh-mini" id="closeAiPanelBtn" data-i18n="aiCopilotClose">收起</button>
           </div>
         </div>
         <div class="inline-ai-body" id="inlineAiBody"></div>
+        <form id="followForm" hidden><input id="follow" class="search-input" placeholder="继续追问 … / Follow up" required><button class="btn primary">↑</button></form>
         <div class="inline-ai-fallback-actions hidden" id="inlineAiFallback">
           <button type="button" class="btn primary" id="fallbackChatgptBtn" data-i18n="btnOpenChatGPT">在 ChatGPT 打开</button>
           <button type="button" class="btn" id="fallbackClaudeBtn" data-i18n="btnOpenClaude">在 Claude 打开</button>
@@ -123,7 +124,7 @@
       </div>
 
       <div class="command-tips">
-        <span data-i18n="tipFocus">/ 聚焦</span>
+        <span data-zh="/find 自然语言找书签" data-en="/find Search bookmarks"></span><span data-i18n="tipFocus">/ 聚焦</span>
         <span data-i18n="tipSwitch">Tab 切引擎</span>
         <span data-i18n="tipHotkey">⌥1~0 秒开置顶</span>
         <span data-i18n="tipCalc">支持算式 / 时间戳 / Base64</span>
@@ -139,7 +140,7 @@
             <button type="button" class="dock-tab active" data-dock-mode="pinned" data-i18n="dockPinned">📌 高频置顶（可拖拽）</button>
             <button type="button" class="dock-tab" data-dock-mode="frequent" id="frequentDockTab" data-i18n="dockFrequent">🔥 历史高频</button>
           </div>
-          <button type="button" class="refresh-mini" id="smartOrganizeBtn" data-i18n="btnOrganizeBm">🧹 智能整理书签</button>
+          <button id="aiSort" class="refresh-mini" data-zh="AI 分类" data-en="AI groups"></button><button type="button" class="refresh-mini" id="smartOrganizeBtn" data-i18n="btnOrganizeBm">🧹 智能整理书签</button>
         </div>
 
         <div class="scene-tabs" id="sceneTabs">
@@ -310,7 +311,7 @@
         <div class="settings-sec-title" data-i18n="setSecAi">页内流式 AI 直连 (Ollama / OpenAI 兼容)</div>
         <div class="field">
           <label data-i18n="setAiProvider">直连模式</label>
-          <select id="setAiProviderSelect">
+          <input id="interests" placeholder="简报关注方向 / Briefing interests"><select id="setAiProviderSelect">
             <option value="none">Web Jump Only (ChatGPT / Claude)</option>
             <option value="ollama">Local Ollama (http://127.0.0.1:11434)</option>
             <option value="openai">OpenAI-Compatible API (DeepSeek / OpenRouter / OpenAI)</option>
