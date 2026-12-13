@@ -247,7 +247,7 @@
           item.url = cleaned.url;
           cleanedTracking++;
         }
-        const key = item.url.replace(/\/+$/, '').toLowerCase();
+        const key = JSON.stringify([cat.id, item.url]);
         if (seen.has(key)) {
           const existing = seen.get(key);
           if (item.pinned) existing.pinned = true;

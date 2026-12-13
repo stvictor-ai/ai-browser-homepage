@@ -2,21 +2,21 @@
   "manifest_version": 3,
   "name": "AI Browser Homepage — DIY AI 浏览器主页",
   "short_name": "AI Homepage",
-  "version": "1.0.0",
-  "description": "Zero-config AI-era browser command center: live Chrome bookmarks & history sync, multi-AI bar, inline Ollama/LLM copilot, real-time feeds & localhost radar.",
+  "version": "1.0.1",
+  "description": "A customizable new tab with bookmarks, search, optional feeds and AI assistance.",
   "chrome_url_overrides": {
     "newtab": "index.html"
   },
   "permissions": [
     "bookmarks",
-    "topSites",
-    "history",
-    "favicon",
-    "storage"
+    "favicon"
   ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "optional_permissions": [
+    "history"
+  ]
 }

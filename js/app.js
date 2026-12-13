@@ -91,13 +91,58 @@
 
   function saveConfig() {
     localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
-    if (IS_CHROME_EXT && chrome.storage?.sync) {
-      const safeSync = { ...config, aiKey: '' }; // Never sync API keys to cloud
-      chrome.storage.sync.set({ cmdtab_config: safeSync }).catch?.(() => {});
-    }
   }
 
-  function saveData() { localStorage.setItem(STORAGE_KEYS.data, JSON.stringify(state.categories)); }
+  const $ = id => document.getElementById(id);
+  const tr = (zh,en) => config.lang === 'zh' ? zh : en;
+  const localGroups = () => state.categories.filter(c => !c.remote);
+  const chromeGroups = () => state.categories.filter(c => c.remote);
+  const inbox = () => ({ id:'local_inbox', name:'My links', nameZh:'我的收藏', scene:'ops', accent:'#14B8A6', items:[] });
+  function repaint() {
+    renderDock(); renderBento(); renderRecentBookmarks(); updateSyncBadge();
+  }
+  function saveData() {
+    try {
+      const prev = localStorage.getItem(STORAGE_KEYS.data);
+      if (prev) localStorage.setItem('homepage_previous', prev);
+      localStorage.setItem(STORAGE_KEYS.data, JSON.stringify(localGroups()));
+      return true;
+    } catch {
+      state.categories = [...loadJSON(STORAGE_KEYS.data, [inbox()]), ...chromeGroups()];
+      toast(tr('空间不足，请先导出备份','Storage full. Export a backup first.'));
+      return false;
+    }
+  }
+  function replaceLocal(groups) {
+    state.categories = [...groups, ...chromeGroups()];
+    const ok = saveData();
+    repaint();
+    return ok;
+  }
+  if (IS_CHROME_EXT) {
+    const old = loadJSON(STORAGE_KEYS.data, []);
+    const groups = old.map(c => ({...c, items:c.items.filter(i => !i.chromeId)})).filter(c => c.items.length);
+    state.categories = groups.length ? groups : [inbox()];
+    if (old.some(c => c.items.some(i => i.chromeId))) {
+      if (!localStorage.getItem('homepage_v1_snapshot')) localStorage.setItem('homepage_v1_snapshot',JSON.stringify(old));
+      saveData();
+    }
+  }
+  window.addEventListener('storage', e => {
+    if (e.key === STORAGE_KEYS.data) {
+      state.categories = [...loadJSON(STORAGE_KEYS.data, [inbox()]), ...chromeGroups()];
+      repaint();
+    }
+    if (e.key === STORAGE_KEYS.pinnedIds) {
+      state.pinnedOrder = loadJSON(e.key, null);
+      if (state.pinnedOrder) state.categories.forEach(c => c.items.forEach(i => i.pinned = state.pinnedOrder.includes(i.id)));
+      repaint();
+    }
+    if (e.key === STORAGE_KEYS.memo && document.activeElement !== $('memoArea')) {
+      state.memos = loadJSON(e.key, state.memos);
+      $('memoArea').value = state.memos[state.memoTab] || '';
+    }
+  });
   function saveVisits() { localStorage.setItem(STORAGE_KEYS.visits, JSON.stringify(state.visits)); }
   function savePinnedOrder() {
     if (state.pinnedOrder) localStorage.setItem(STORAGE_KEYS.pinnedIds, JSON.stringify(state.pinnedOrder));
@@ -125,7 +170,7 @@
   function normalizeUrl(u) {
     try {
       const p = new URL(u);
-      return p.origin.toLowerCase() + p.pathname.replace(/\/+$/, '') + p.search + p.hash;
+      return p.href;
     } catch {
       return String(u || '').trim();
     }
@@ -155,19 +200,16 @@
   function writeCache(key, payload) {
     try {
       const all = JSON.parse(localStorage.getItem(STORAGE_KEYS.feedCache) || '{}');
+      Object.keys(all).forEach(k => { if (Date.now()-all[k].ts > 86400000) delete all[k]; });
       all[key] = { ts: Date.now(), data: payload };
       localStorage.setItem(STORAGE_KEYS.feedCache, JSON.stringify(all));
     } catch {}
   }
 
   function resolveIconForUrl(url, existingIcon = '') {
-    if (existingIcon) return existingIcon;
+    if (existingIcon?.startsWith('data:image/')) return existingIcon;
     if (IS_CHROME_EXT && chrome.runtime?.getURL) {
       return chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`);
-    }
-    const host = getHost(url);
-    if (host && !host.startsWith('127.') && !host.startsWith('localhost')) {
-      return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64`;
     }
     return '';
   }
@@ -258,6 +300,7 @@
   }
 
   function pingLocalhostRadar() {
+    if (document.hidden) return;
     (config.localPorts || []).forEach(async (p, idx) => {
       const dot = document.getElementById(`radarDot_${idx}`);
       if (!dot) return;
@@ -279,6 +322,11 @@
     const dot = document.getElementById('syncStatusDot');
     const txt = document.getElementById('syncStatusText');
     const cap = document.getElementById('syncStatusCapsule');
+    if (IS_CHROME_EXT && !state.synced) {
+      dot.classList.remove('online');
+      txt.textContent = state.syncError ? tr('重试同步','Retry sync') : 'Chrome …';
+      return;
+    }
     if (IS_CHROME_EXT) {
       dot.classList.add('online');
       cap.classList.add('sync-live');
@@ -296,7 +344,9 @@
   async function syncFromChromeBookmarks(showToast = false) {
     if (!IS_CHROME_EXT) return;
     try {
+      const revision = state.revision = (state.revision || 0) + 1;
       const tree = await chrome.bookmarks.getTree();
+      if (revision !== state.revision) return;
       const buckets = [
         { id: 'ai', name: 'AI Models & Agents', nameZh: 'AI 大模型与助手', en: 'AI', scene: 'ai', accent: '#6366F1', items: [] },
         { id: 'dev', name: 'Engineering & Cloud', nameZh: '开发与技术工具', en: 'Dev', scene: 'ai', accent: '#0EA5E9', items: [] },
@@ -310,18 +360,14 @@
       const chrono = [];
       const folderIds = {};
 
-      function walk(nodes, folder = '') {
+      function walk(nodes, folder = '', folderId = '') {
         for (const node of nodes) {
-          if (node.url && node.url.startsWith('http')) {
-            const norm = normalizeUrl(node.url);
-            if (seen.has(norm)) continue;
-            seen.add(norm);
-
+          if (Library.web(node.url)) {
             const fn = (folder || '').trim();
             const fnLow = fn.toLowerCase();
             let targetCat;
             if (fn && !ROOT_NAMES.has(fnLow)) {
-              const cid = 'cf_' + fnLow.replace(/[^a-z0-9\u4e00-\u9fa5]/g, '_');
+              const cid = 'cf_' + folderId;
               if (!catMap.has(cid)) {
                 const customCat = { id: cid, name: fn, nameZh: fn, en: 'Folder', scene: 'ops', accent: '#8B5CF6', items: [] };
                 buckets.push(customCat);
@@ -358,25 +404,20 @@
             else targetCat.items.push(bm);
           } else if (node.children) {
             if (node.id === '1') folderIds['__bar__'] = node.id;
-            walk(node.children, node.title || folder);
+            walk(node.children, node.title || folder, node.id);
           }
         }
       }
 
       walk(tree, '');
-      if (chrono.length > 0) {
-        chrono.sort((a, b) => (b.dateAdded || 0) - (a.dateAdded || 0));
-        state.recentBookmarks = chrono.slice(0, 8);
-        state.chromeFolderIds = folderIds;
-        state.categories = buckets.filter(b => b.items.length > 0);
-        saveData();
-        renderDock();
-        renderRecentBookmarks();
-        renderBento();
-      }
-      updateSyncBadge();
+      chrono.sort((a,b) => b.dateAdded - a.dateAdded);
+      state.recentBookmarks = chrono.slice(0,8);
+      state.categories = [...localGroups(), ...buckets.filter(c => c.items.length).map(c => ({...c, remote:true, id:'chrome_'+c.id}))];
+      state.synced = true;
+      repaint();
       if (showToast) toast('⚡ Chrome Bookmarks Synced');
     } catch (e) {
+      state.synced = false; state.syncError = true; updateSyncBadge();
       console.warn('Chrome sync skipped:', e);
     }
   }
@@ -454,7 +495,7 @@
   }
 
   async function fetchNormalizedFeed(srcId, subKey, force) {
-    const cacheKey = `feed_${srcId}_${subKey || 'default'}`;
+    const cacheKey = JSON.stringify([srcId,subKey,config.lang,srcId === 'rss' ? config.customRssUrl : '']);
     if (!force) {
       const cached = readCache(cacheKey, 3 * 60 * 1000);
       if (cached?.data) return cached.data;
@@ -571,7 +612,11 @@
   }
 
   async function loadFeedSlot(side, force = false) {
+    const ticket = Symbol();
+    state[side+'Request'] = ticket;
     if (!config.showIntel) return;
+    state.feedState[side].items = [];
+    $(side+'FeedFoot').textContent = '';
     const srcId = side === 'left' ? config.leftFeed : config.rightFeed;
     const srcMeta = FEED_SOURCES.find(s => s.id === srcId) || FEED_SOURCES[0];
     const subKey = state.feedState[side].sub || (srcMeta.subs[0]?.k || '');
@@ -584,15 +629,17 @@
 
     try {
       const items = await fetchNormalizedFeed(srcId, subKey, force);
-      state.feedState[side].items = items;
+      if (ticket !== state[side+'Request']) return;
+      state.feedState[side].items = items.filter(i=>Library.web(i.url));
       state.feedState[side].ts = Date.now();
       renderFeedSlotList(side);
       const homeHref = srcId === 'rss' ? (config.customRssUrl || '#') : srcMeta.home;
       footEl.innerHTML = `
         <span>Updated ${escapeHtml(relTime(state.feedState[side].ts) || 'now')}</span>
-        <a href="${escapeHtml(homeHref)}" target="_blank" rel="noopener">Source ↗</a>
+        <a href="${escapeHtml(Library.web(homeHref) ? homeHref : '#')}" target="_blank" rel="noopener">Source ↗</a>
       `;
     } catch (err) {
+      if (ticket !== state[side+'Request']) return;
       listEl.innerHTML = `<div class="feed-empty">${escapeHtml(err.message || 'Network Error')}</div>`;
     }
   }
@@ -736,7 +783,7 @@
     const pairs = symbols.map(s => s.endsWith('USDT') ? s : `${s}USDT`);
 
     try {
-      await Promise.all(pairs.map(async sym => {
+      await Promise.allSettled(pairs.map(async sym => {
         if (state.sparklines[sym]) return;
         const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1h&limit=24`, { mode: 'cors', credentials: 'omit' });
         if (r.ok) {
@@ -1084,7 +1131,7 @@
           if (from < 0 || to < 0) return;
           order.splice(from, 1);
           order.splice(to, 0, state.draggedDockId);
-          state.pinnedOrder = order;
+          state.pinnedOrder = [...order,...allBookmarks().filter(i=>i.pinned && !order.includes(i.id)).map(i=>i.id)];
           savePinnedOrder();
           renderDock();
         });
@@ -1170,7 +1217,11 @@
         const item = cat?.items.find(i => i.id === btn.dataset.pinId);
         if (item) {
           item.pinned = !item.pinned;
-          saveData();
+          const order = state.pinnedOrder || allBookmarks().filter(i=>i.pinned).map(i=>i.id);
+          state.pinnedOrder = order.filter(id=>id!==item.id);
+          if (item.pinned) state.pinnedOrder.unshift(item.id);
+          if (!item.chromeId) saveData();
+          savePinnedOrder();
           renderDock();
           renderBento();
         }
@@ -1198,13 +1249,6 @@
     config.rightFeed = p.config.rightFeed;
     config.localPorts = structuredClone(p.config.localPorts);
     saveConfig();
-
-    if (!IS_CHROME_EXT) {
-      state.categories = structuredClone(p.categories);
-      state.pinnedOrder = null;
-      localStorage.removeItem(STORAGE_KEYS.pinnedIds);
-      saveData();
-    }
 
     state.feedState.left = { sub: '', filter: '', items: [], raw: null, ts: 0 };
     state.feedState.right = { sub: '', filter: '', items: [], raw: null, ts: 0 };
@@ -1311,7 +1355,7 @@
 
   function openBookmarkModal(catId = null, itemId = null, prefill = null) {
     const select = document.getElementById('bmCatSelect');
-    select.innerHTML = state.categories.map(c =>
+    select.innerHTML = localGroups().map(c =>
       `<option value="${escapeHtml(c.id)}">${escapeHtml(config.lang === 'zh' ? (c.nameZh || c.name) : c.name)}</option>`
     ).join('');
     const delBtn = document.getElementById('bmDeleteBtn');
@@ -1453,9 +1497,10 @@
 
     // Smart Bookmark Organizer
     document.getElementById('smartOrganizeBtn').addEventListener('click', () => {
-      const res = window.CommandTools.smartOrganizeBookmarks(state.categories);
-      state.categories = res.categories;
-      saveData();
+      const res = window.CommandTools.smartOrganizeBookmarks(localGroups());
+      if (!res.removedDuplicates && !res.cleanedTracking) return toast(tr('本地书签无需整理','Local links are clean'));
+      if (!confirm(tr('仅整理主页书签，去重 / 清理跟踪参数','Local links only. Duplicates / cleaned URLs') + ' — '+res.removedDuplicates+' / '+res.cleanedTracking)) return;
+      if (!replaceLocal(res.categories)) return;
       renderDock();
       renderBento();
       toast(`${window.t('organizeReport')}: -${res.removedDuplicates} dup, ${res.cleanedTracking} cleaned`);
@@ -1755,7 +1800,8 @@
       const oldItemId = document.getElementById('bmEditItemId').value;
       const targetCatId = document.getElementById('bmCatSelect').value;
       const title = document.getElementById('bmTitleInput').value.trim();
-      const url = document.getElementById('bmUrlInput').value.trim();
+      const url = $('bmUrlInput').value.trim();
+      if (!Library.web(url)) return toast('HTTP(S) only');
       const subtitle = document.getElementById('bmSubInput').value.trim() || getHost(url);
 
       let existing = null;
@@ -1764,7 +1810,7 @@
         const idx = oc?.items.findIndex(i => i.id === oldItemId);
         if (idx >= 0) existing = oc.items.splice(idx, 1)[0];
       }
-      const tc = state.categories.find(c => c.id === targetCatId) || state.categories[0];
+      const tc = localGroups().find(c => c.id === targetCatId) || localGroups()[0];
       tc.items.unshift({
         id: existing?.id || ('bm_' + Date.now()),
         title, url, subtitle,
@@ -1794,14 +1840,15 @@
     document.getElementById('importFileInput').addEventListener('change', e => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (file.size > 4000000) { e.target.value=''; return toast('4 MB max'); }
       const reader = new FileReader();
       reader.onload = () => {
         const text = String(reader.result || '');
-        if (file.name.endsWith('.json')) {
+        if (/\.json$/i.test(file.name)) {
           try {
-            const parsed = JSON.parse(text);
-            if (Array.isArray(parsed)) { state.categories = parsed; saveData(); renderDock(); renderBento(); toast('JSON Restored'); }
-          } catch {}
+            const groups = Library.validate(JSON.parse(text));
+            if (confirm(tr('替换主页书签？Chrome 原件不变。','Replace local links? Chrome stays unchanged.')) && replaceLocal(groups)) toast('JSON restored');
+          } catch (err) { toast(err.message); }
           return;
         }
         const doc = new DOMParser().parseFromString(text, 'text/html');
@@ -1814,24 +1861,27 @@
         let added = 0;
         doc.querySelectorAll('a[href]').forEach(a => {
           const href = a.getAttribute('href') || '';
-          if (!href.startsWith('http') || seen.has(normalizeUrl(href))) return;
-          impCat.items.push({ id: 'imp_' + Math.random().toString(36).slice(2, 9), title: a.textContent.trim() || getHost(href), subtitle: getHost(href), url: href, icon: a.getAttribute('icon') || '', pinned: false });
+          if (!Library.web(href) || seen.has(normalizeUrl(href))) return;
+          impCat.items.push({ id: 'imp_' + Math.random().toString(36).slice(2, 9), title: a.textContent.trim() || getHost(href), subtitle: getHost(href), url: href, icon: '', pinned: false });
           seen.add(normalizeUrl(href));
           added++;
         });
-        const organized = window.CommandTools.smartOrganizeBookmarks(state.categories);
-        state.categories = organized.categories;
-        saveData();
+        if (!saveData()) return;
         renderDock();
         renderBento();
-        toast(`Imported & auto-organized ${added} bookmarks`);
+        toast(`Imported ${added} bookmarks`);
       };
       reader.readAsText(file);
       e.target.value = '';
     });
 
+    $('undoLocal').onclick = () => {
+      const prev = loadJSON('homepage_previous',null);
+      if (!prev) return toast(tr('暂无快照','No snapshot'));
+      if (confirm(tr('恢复上次主页书签快照？','Restore previous local links?'))) replaceLocal(prev.map(c=>({...c,items:c.items.filter(i=>!i.chromeId)})));
+    };
     document.getElementById('exportBackupBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state.categories, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(localGroups(), null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'ai-browser-homepage-backup.json';
