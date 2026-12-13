@@ -1,0 +1,25 @@
+{
+  "format": "homepage-layout/2",
+  "theme": "mocha",
+  "layout": {
+    "order": [
+      "focus",
+      "command",
+      "dock",
+      "library",
+      "recent",
+      "market",
+      "intel",
+      "zones"
+    ],
+    "hidden": [
+      "market",
+      "intel",
+      "zones",
+      "recent"
+    ],
+    "columns": 2,
+    "opacity": 90,
+    "scale": 120
+  }
+}

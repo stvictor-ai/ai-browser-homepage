@@ -1,0 +1,22 @@
+{
+  "format": "homepage-layout/2",
+  "theme": "glacier",
+  "layout": {
+    "order": [
+      "command",
+      "zones",
+      "dock",
+      "focus",
+      "recent",
+      "intel",
+      "market",
+      "library"
+    ],
+    "hidden": [
+      "focus"
+    ],
+    "columns": 3,
+    "opacity": 85,
+    "scale": 100
+  }
+}

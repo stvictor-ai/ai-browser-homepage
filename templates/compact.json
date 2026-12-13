@@ -1,0 +1,23 @@
+{
+  "format": "homepage-layout/2",
+  "theme": "cyber",
+  "layout": {
+    "order": [
+      "command",
+      "dock",
+      "library",
+      "recent",
+      "market",
+      "intel",
+      "zones",
+      "focus"
+    ],
+    "hidden": [
+      "zones",
+      "focus"
+    ],
+    "columns": 4,
+    "opacity": 65,
+    "scale": 80
+  }
+}

@@ -1,41 +1,39 @@
-name: Deploy Pages & Package Extension
-
+name: Check and package
 on:
   push:
-    branches: ["main"]
-    tags: ["v*"]
+    branches: [main]
+    tags: ['v*']
+  pull_request:
   workflow_dispatch:
-
 permissions:
-  contents: write
-  pages: write
-  id-token: write
-
+  contents: read
 jobs:
-  deploy-pages:
-    if: github.ref == 'refs/heads/main'
+  package:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/setup-node@v4
         with:
-          path: "."
-      - id: deployment
-        uses: actions/deploy-pages@v4
-
-  release-extension:
+          node-version: 22
+      - run: sh store/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: dist/
+  release:
+    needs: package
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v4
-      - name: Zip Chrome Extension
-        run: |
-          zip -r ai-browser-homepage-extension.zip manifest.json index.html styles.css icons js LICENSE README.md
-      - name: Upload Release Asset
-        uses: softprops/action-gh-release@v2
+      - uses: actions/download-artifact@v4
         with:
-          files: ai-browser-homepage-extension.zip
+          name: extension
+          path: dist/
+      - name: Check version
+        run: test -f "dist/ai-browser-homepage-${GITHUB_REF_NAME#v}.zip"
+      - uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: dist/*

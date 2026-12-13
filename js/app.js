@@ -90,7 +90,14 @@
   };
 
   function saveConfig() {
-    localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
+    try {
+      localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
+      return true;
+    } catch {
+      Object.assign(config,structuredClone(DEFAULT_CONFIG),loadJSON(STORAGE_KEYS.config,{}));
+      toast(tr('保存失败，请释放空间或使用更小的图片','Storage full. Try a smaller image.'));
+      return false;
+    }
   }
 
   const $ = id => document.getElementById(id);
@@ -103,8 +110,8 @@
   }
   function saveData() {
     try {
-      const prev = localStorage.getItem(STORAGE_KEYS.data);
-      if (prev) localStorage.setItem('homepage_previous', prev);
+      const prev = localStorage.getItem(STORAGE_KEYS.data) || JSON.stringify(IS_CHROME_EXT ? [inbox()] : initialPreset.categories);
+      localStorage.setItem('homepage_previous',prev);
       localStorage.setItem(STORAGE_KEYS.data, JSON.stringify(localGroups()));
       return true;
     } catch {
@@ -114,7 +121,7 @@
     }
   }
   function replaceLocal(groups) {
-    state.categories = [...groups, ...chromeGroups()];
+    state.categories = [...(groups.length ? groups : [inbox()]), ...chromeGroups()];
     const ok = saveData();
     repaint();
     return ok;
@@ -124,18 +131,34 @@
     const groups = old.map(c => ({...c, items:c.items.filter(i => !i.chromeId)})).filter(c => c.items.length);
     state.categories = groups.length ? groups : [inbox()];
     if (old.some(c => c.items.some(i => i.chromeId))) {
-      if (!localStorage.getItem('homepage_v1_snapshot')) localStorage.setItem('homepage_v1_snapshot',JSON.stringify(old));
-      saveData();
+      try {
+        if (!localStorage.getItem('homepage_v1_snapshot')) localStorage.setItem('homepage_v1_snapshot',JSON.stringify(old));
+        localStorage.setItem(STORAGE_KEYS.data,JSON.stringify(localGroups()));
+      } catch { toast(tr('旧书签保留，请先导出','Existing library preserved. Export first.')); }
     }
   }
   window.addEventListener('storage', e => {
+    if (e.key === 'homepage_hidden') syncFromChromeBookmarks();
+    if (e.key === STORAGE_KEYS.config && e.newValue) {
+      const next = loadJSON(e.key,config);
+      if (next.aiEndpoint!==config.aiEndpoint || next.aiProvider!==config.aiProvider || next.localOnly!==config.localOnly) resetChat();
+      Object.assign(config,next);
+      state.workspace?.refresh();
+      applyThemeAndWallpaper();
+      applyI18n();
+      updateIntelVisibility();
+      renderLocalhostRadar();
+      refreshMarketStrip();
+      loadWeather();
+      loadFeedSlot('left');loadFeedSlot('right');
+    }
     if (e.key === STORAGE_KEYS.data) {
       state.categories = [...loadJSON(STORAGE_KEYS.data, [inbox()]), ...chromeGroups()];
       repaint();
     }
     if (e.key === STORAGE_KEYS.pinnedIds) {
       state.pinnedOrder = loadJSON(e.key, null);
-      if (state.pinnedOrder) state.categories.forEach(c => c.items.forEach(i => i.pinned = state.pinnedOrder.includes(i.id)));
+      if (state.pinnedOrder) chromeGroups().forEach(c => c.items.forEach(i => i.pinned = state.pinnedOrder.includes(i.id)));
       repaint();
     }
     if (e.key === STORAGE_KEYS.memo && document.activeElement !== $('memoArea')) {
@@ -358,13 +381,14 @@
       ];
       const catMap = new Map(buckets.map(b => [b.id, b]));
       const ROOT_NAMES = new Set(['书签栏', 'bookmarks bar', '其他书签', 'other bookmarks', '移动设备书签', 'mobile bookmarks', '所有书签', 'all bookmarks']);
-      const seen = new Set();
+      const hidden = new Set(loadJSON('homepage_hidden',[]));
+      $('restoreChrome').hidden = !hidden.size;
       const chrono = [];
       const folderIds = {};
 
       function walk(nodes, folder = '', folderId = '') {
         for (const node of nodes) {
-          if (Library.web(node.url)) {
+          if (Library.web(node.url) && !hidden.has(node.id)) {
             const fn = (folder || '').trim();
             const fnLow = fn.toLowerCase();
             let targetCat;
@@ -616,7 +640,7 @@
   async function loadFeedSlot(side, force = false) {
     const ticket = Symbol();
     state[side+'Request'] = ticket;
-    if (!config.showIntel || config.localOnly) return;
+    if (!config.showIntel || config.localOnly || !state.workspace.enabled('intel')) return;
     state.feedState[side].items = [];
     $(side+'FeedFoot').textContent = '';
     const srcId = side === 'left' ? config.leftFeed : config.rightFeed;
@@ -871,28 +895,36 @@
 
   async function refreshMarketStrip() {
     const strip = document.getElementById('marketStrip');
-    if (config.localOnly || !config.showMarket || !config.marketSymbols?.length) {
+    if (!state.workspace.enabled('market') || config.localOnly || !config.showMarket || !config.marketSymbols?.length) {
       strip.classList.add('hidden');
       return;
     }
     strip.classList.remove('hidden');
-    const symbols = config.marketSymbols.slice(0, 6).map(s => s.trim().toUpperCase()).filter(Boolean);
+    const symbols = config.marketSymbols.slice(0, 6).map(s => s.trim().toUpperCase()).filter(s=>/^[A-Z0-9]{1,18}$/.test(s));
     const pairs = symbols.map(s => s.endsWith('USDT') ? s : `${s}USDT`);
 
     try {
-      await Promise.allSettled(pairs.map(async sym => {
-        if (state.sparklines[sym]) return;
+      const charts = Promise.allSettled(pairs.map(async sym => {
+        const cached = readCache('spark_'+sym, 15*60000);
+        if (cached) {state.sparklines[sym]=cached.data;return;}
         const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${sym}&interval=1h&limit=24`, { mode: 'cors', credentials: 'omit' });
         if (r.ok) {
           const arr = await r.json();
           state.sparklines[sym] = arr.map(k => Number(k[4]));
+          writeCache('spark_'+sym,state.sparklines[sym]);
         }
       }));
 
       const symsParam = encodeURIComponent(JSON.stringify(pairs));
-      const res = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${symsParam}`, { mode: 'cors', credentials: 'omit' });
-      if (!res.ok) return;
-      const arr = await res.json();
+      const key='ticker_'+symsParam;
+      let arr = readCache(key,20000)?.data;
+      if (!arr) {
+        const res = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols='+symsParam,{credentials:'omit'});
+        if (!res.ok) return;
+        arr=await res.json();
+        writeCache(key,arr);
+      }
+      await Promise.race([charts,new Promise(resolve=>setTimeout(resolve,350))]);
       const byPair = {};
       for (const item of arr) byPair[item.symbol] = item;
 
@@ -1203,6 +1235,12 @@
       `;
     }).join('');
 
+    if (!items.length) {
+      const empty = document.createElement('button');
+      empty.className='btn';empty.textContent=tr('＋ 添加第一个收藏，点星标置顶','＋ Add a bookmark and star it to pin');
+      empty.onclick=()=>openBookmarkModal();
+      grid.append(empty);
+    }
     attachImgFallbacks(grid);
 
     grid.querySelectorAll('.dock-card').forEach(card => {
@@ -1268,7 +1306,7 @@
 
   function renderBento() {
     const grid = document.getElementById('bentoGrid');
-    const visible = state.categories.filter(c => state.scene === 'all' || c.scene === state.scene);
+    const visible = state.categories.filter(c => c.items.length && (state.scene === 'all' || c.scene === state.scene));
     grid.style.setProperty('--total',Math.max(1,visible.length));
     grid.innerHTML = visible.map(cat => {
       const cTitle = config.lang === 'zh' ? (cat.nameZh || cat.name) : cat.name;
@@ -1343,7 +1381,11 @@
   // 7. Onboarding Presets, Settings Drawer & Bookmark Modal
   // ==========================================
   function applyPresetById(presetId) {
-    const p = window.ROLE_PRESETS[presetId] || window.ROLE_PRESETS.all_in_one;
+    const p = window.ROLE_PRESETS[presetId] || window.ROLE_PRESETS.minimal_zen;
+    if (!IS_CHROME_EXT && !localStorage.getItem(STORAGE_KEYS.data)) {
+      state.categories = structuredClone(p.categories);
+      saveData();
+    }
     config.presetId = p.id;
     config.localOnly = !p.config.showMarket && !p.config.showIntel && !p.config.localPorts.length;
     loadWeather();
@@ -1408,7 +1450,8 @@
     document.getElementById('setAiProviderSelect').value = config.aiProvider || 'none';
     document.getElementById('setAiEndpointInput').value = config.aiEndpoint || '';
     document.getElementById('setAiModelInput').value = config.aiModel || '';
-    document.getElementById('setAiKeyInput').value = config.aiKey || '';
+    $('setAiKeyInput').value = config.aiKey || '';
+    $('setAiKeyInput').dataset.bound = config.aiEndpoint;
     document.getElementById('setWallpaperInput').value = config.wallpaperUrl || '';
 
     renderSettingsPortList();
@@ -1459,13 +1502,21 @@
   function updateIntelVisibility() {
     const sec = document.getElementById('intelSection');
     const btn = document.getElementById('toggleIntelBtn');
-    btn.classList.toggle('active-toggle', !!config.showIntel);
+    btn.classList.toggle('active-toggle', !config.localOnly && !!config.showIntel);
     sec.classList.toggle('hidden', config.localOnly || !config.showIntel || state.scene === 'ops');
   }
 
   function openBookmarkModal(catId = null, itemId = null, prefill = null) {
+    $('newGroup').value='';
     const select = $('bmCatSelect');
     const remote = chromeGroups().find(c=>c.id===catId)?.items.find(i=>i.id===itemId);
+    $('hideChrome').hidden = !remote;
+    $('hideChrome').onclick = async ()=>{
+      if (!remote) return;
+      localStorage.setItem('homepage_hidden',JSON.stringify([...loadJSON('homepage_hidden',[]),remote.chromeId]));
+      $('bmModalBackdrop').classList.remove('open');
+      await syncFromChromeBookmarks();
+    };
     $('writeChrome').checked = !!remote;
     $('writeChrome').disabled = !!remote;
     $('writeChrome').parentElement.hidden = !IS_CHROME_EXT || (!!itemId && !remote);
@@ -1523,7 +1574,10 @@
   // 8. Bootstrap & Event Listeners
   // ==========================================
   document.addEventListener('DOMContentLoaded', async () => {
-    state.workspace = Workspace.init({config,save:saveConfig,tr,toast,theme:applyThemeAndWallpaper,settings:openSettingsDrawer});
+    state.workspace = Workspace.init({config,save:saveConfig,tr,toast,theme:applyThemeAndWallpaper,settings:openSettingsDrawer,onToggle:id=>{
+      if(id==='market')refreshMarketStrip();
+      if(id==='intel'){loadFeedSlot('left');loadFeedSlot('right');}
+    }});
     applyThemeAndWallpaper();
     applyI18n();
     initCursorSpotlight();
@@ -1539,10 +1593,11 @@
 
     // Dynamic Bookmarklet (zero hardcoded personal file paths!)
     const baseHref = location.href.split('?')[0].split('#')[0];
-    const bmJs = `javascript:(function(){window.open('${baseHref}?add=1&title='+encodeURIComponent(document.title)+'&url='+encodeURIComponent(location.href),'_blank');})();`;
+    const bmJs = `javascript:(function(){window.open('${baseHref}#add=1&title='+encodeURIComponent(document.title)+'&url='+encodeURIComponent(location.href),'_blank');})();`;
     document.getElementById('bookmarkletLink')?.setAttribute('href', bmJs);
-    const qs = new URLSearchParams(location.search);
-    if (qs.get('add') === '1' && qs.get('url')) {
+    const qs = new URLSearchParams(location.hash.startsWith('#add=') ? location.hash.slice(1) : location.search);
+    if (qs.get('add') === '1' && Library.web(qs.get('url'))) {
+      $('onboardingBackdrop').classList.remove('open');
       const pf = { title: qs.get('title') || '', url: qs.get('url') || '' };
       history.replaceState({}, '', location.pathname);
       setTimeout(() => openBookmarkModal(null, null, pf), 100);
@@ -1626,8 +1681,8 @@
     // Smart Bookmark Organizer
     document.getElementById('smartOrganizeBtn').addEventListener('click', () => {
       const res = window.CommandTools.smartOrganizeBookmarks(localGroups());
-      if (!res.removedDuplicates && !res.cleanedTracking) return toast(tr('本地书签无需整理','Local links are clean'));
-      if (!confirm(tr('仅整理主页书签，去重 / 清理跟踪参数','Local links only. Duplicates / cleaned URLs') + ' — '+res.removedDuplicates+' / '+res.cleanedTracking)) return;
+      if (!res.removedDuplicates && !res.cleanedTracking && !res.reclassified) return toast(tr('本地书签无需整理','Local links are clean'));
+      if (!confirm(tr('仅整理主页书签，去重 / 清理参数 / 重新分组','Local links only. Duplicates / cleaned / regrouped') + ' — '+res.removedDuplicates+' / '+res.cleanedTracking+' / '+res.reclassified)) return;
       if (!replaceLocal(res.categories)) return;
       renderDock();
       renderBento();
@@ -1636,7 +1691,12 @@
 
     // Intelligence Stream controls
     document.getElementById('toggleIntelBtn').addEventListener('click', () => {
-      if (config.localOnly) return openSettingsDrawer();
+      if (config.localOnly) {
+        openSettingsDrawer();
+        $('setShowIntelChk').checked=true;
+        toast(tr('关闭本地模式并保存，即可加载资讯','Turn off local mode and save to load news'));
+        return;
+      }
       config.showIntel = !config.showIntel;
       saveConfig();
       updateIntelVisibility();
@@ -1693,6 +1753,7 @@
       $('setAiKeyInput').value='';
     };
     $('setAiEndpointInput').oninput=()=>{ $('setAiKeyInput').value=''; };
+    $('setAiKeyInput').oninput=()=>{ $('setAiKeyInput').dataset.bound=$('setAiEndpointInput').value.trim(); };
     // Inline AI Copilot Panel buttons
     document.getElementById('closeAiPanelBtn').addEventListener('click', () => {
       if (state.aiAbortCtrl) state.aiAbortCtrl.abort();
@@ -1946,22 +2007,21 @@
       if (!getEngines().some(e=>e.id===config.engine)) config.engine='smart';
       config.lang = document.getElementById('setLangSelect').value;
       config.showMarket = document.getElementById('setShowMarketChk').checked;
-      const syms = document.getElementById('setMarketSymbolsInput').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+      const syms = $('setMarketSymbolsInput').value.split(',').map(s => s.trim().toUpperCase()).filter(s=>/^[A-Z0-9]{1,18}$/.test(s));
       if (syms.length) config.marketSymbols = syms;
       config.showIntel = document.getElementById('setShowIntelChk').checked;
       config.customRssUrl = document.getElementById('setCustomRssInput').value.trim();
       config.aiProvider = document.getElementById('setAiProviderSelect').value;
       config.aiEndpoint = document.getElementById('setAiEndpointInput').value.trim();
       config.aiModel = document.getElementById('setAiModelInput').value.trim();
-      config.aiKey = document.getElementById('setAiKeyInput').value.trim();
+      config.aiKey = $('setAiKeyInput').dataset.bound === endpoint ? $('setAiKeyInput').value.trim() : '';
       config.profiles ||= {};
       config.profiles[config.aiProvider]={endpoint,model:config.aiModel};
       if (config.aiProvider!=='openai') config.aiKey='';
       config.wallpaperUrl = wallpaper;
+      if (!saveConfig()) return;
       renderLocalhostRadar();
       loadWeather();
-
-      saveConfig();
       applyThemeAndWallpaper();
       applyI18n();
       refreshMarketStrip();
@@ -2003,7 +2063,12 @@
         const idx = oc?.items.findIndex(i => i.id === oldItemId);
         if (idx >= 0) existing = oc.items.splice(idx, 1)[0];
       }
-      const tc = localGroups().find(c => c.id === targetCatId) || localGroups()[0];
+      let tc = localGroups().find(c => c.id === targetCatId) || localGroups()[0];
+      const name=$('newGroup').value.trim();
+      if (name) {
+        tc = {...inbox(),id:crypto.randomUUID(),name,nameZh:name};
+        state.categories.unshift(tc);
+      }
       tc.items.unshift({
         id: existing?.id || ('bm_' + Date.now()),
         title, url, subtitle,
@@ -2011,9 +2076,8 @@
         isNew: !existing,
         tags: []
       });
-      saveData();
-      renderDock();
-      renderBento();
+      if (!saveData()) return;
+      repaint();
       document.getElementById('bmModalBackdrop').classList.remove('open');
     });
 
@@ -2078,6 +2142,10 @@
       e.target.value = '';
     });
 
+    $('restoreChrome').onclick = ()=>{
+      localStorage.removeItem('homepage_hidden');
+      syncFromChromeBookmarks();
+    };
     $('undoLocal').onclick = () => {
       const prev = loadJSON('homepage_previous',null);
       if (!prev) return toast(tr('暂无快照','No snapshot'));

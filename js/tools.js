@@ -259,7 +259,7 @@
         // Reclassify items sitting in generic 'imported' bucket
         if (cat.id === 'imported') {
           const targetId = guessSemanticCategory(item.url, item.title);
-          const targetCat = catById.get(targetId) || cloned[0];
+          const targetCat = catById.get(targetId);
           if (targetCat && targetCat.id !== 'imported') {
             targetCat.items.unshift(item);
             reclassified++;

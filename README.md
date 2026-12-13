@@ -1,96 +1,50 @@
-# AI Browser Homepage ⚡
+# AI Browser Homepage 2.0
 
-> **DIY AI Browser Homepage & Chrome New Tab Extension (DIY AI 浏览器主页) — Zero-config, 100% local-first.**
-> Replace traditional ad-bloated browser homepages with a fast, DIY AI command center: live Chrome bookmarks & history sync, multi-AI bar, inline Ollama/LLM streaming, real-time tech/crypto feeds, instant developer tools & localhost port radar.
+[简体中文](README.zh-CN.md) · [Privacy](PRIVACY.md) · [Layouts](templates) · [Store kit](store/LISTING.md)
 
-[Live Demo](https://stvictor-ai.github.io/ai-browser-homepage/) · [简体中文文档](./README.zh-CN.md) · **Zero Dependencies** · **Manifest V3** · **< 25ms Load** · **MIT License**
+A keyboard-friendly new tab for bookmarks, searches, optional AI and daily focus. Local mode is enabled by default. No build step or runtime dependencies.
 
-![AI Browser Homepage Preview](./assets/preview.png)
+![New tab](assets/preview.png)
 
----
+## Install
 
-## ✨ Why AI Browser Homepage?
+Open index.html directly, serve the project root on a static host, or unzip the extension and use **Load unpacked** in developer mode on chrome://extensions. Select the folder containing manifest.json. Different origins and extension IDs have separate storage. Back up your current dashboard before switching installations.
 
-Most open-source browser startpages fall into two extremes:
-- **Aesthetic minimal tabs** (*Bonjourr*, *Tabliss*) look great, but lack live intelligence feeds, developer tools, and automatic Chrome bookmark organization.
-- **Self-hosted homelab dashboards** (*Glance*, *Homepage*) are powerful, but require running Docker containers and editing hundreds of lines of YAML.
+Choose Zen or Custom to start locally. AI, Developer, Trading and All-in-one enable online services and may check local ports. Presets preserve saved links but replace feed and radar settings. In Layout, reorder eight widgets, adjust card spacing, opacity and columns, or import one of the included templates. Layout files omit URLs, secrets, notes and bookmarks.
 
-**AI Browser Homepage** bridges both worlds in **pure, dependency-free vanilla HTML/CSS/JS** — running either as a **Chrome / Edge / Brave / Arc New Tab Extension** (with live `⌘D` bookmark & history sync) or as a **standalone DIY browser homepage / GitHub Pages site** with zero build step.
+![Layout studio](assets/studio.png)
 
----
+## Using the dashboard
 
-## 🚀 Key Features
+- Add a local link or explicitly choose Chrome. Chrome edits and deletions require confirmation. Hide here keeps the original. Restore hidden links from the footer. History permission is requested on demand.
+- Use the footer for bookmark HTML import, local JSON backup and one-step undo. JSON restore replaces local links. Neither export nor undo covers Chrome originals.
+- Press / or Cmd/Ctrl K to focus, Tab to cycle engines. Try 2^16, ts, b64 hello, /focus 25, /todo coffee or /theme glacier. Add search engines one per line in Settings, for example `Bing | https://www.bing.com/search?q={q}`.
+- Configure an Ollama or compatible model in Settings. The service must accept browser requests from your origin. Local mode restricts inline AI to loopback. Keys are stored as plaintext in local storage. Use a trusted origin and service.
+- Start a conversation with /ask and follow up below the answer. Use /find with a description to search saved links, or /sort for a preview of new local categories and descriptions. Both request confirmation before sending the first 80 titles and domains. Set interests to customize the news briefing.
+- Online services may be limited by availability, region or CORS. RSS sends the complete feed URL to rss2json. Use public feeds only. See [privacy details](PRIVACY.md).
 
-- **⚡ Live Chrome Bookmarks & History Sync (Extension Mode)**
-  - Automatically syncs every bookmark you save with `⌘D` / `Ctrl+D` in real time (`chrome.bookmarks`), preserving folders, surfacing newly added links with a `NEW` badge, and ranking your real top-visited sites (`chrome.history`).
-  - **🧹 Smart Bookmark Organizer**: One-click deduplication, UTM/tracking parameter stripping, and semantic auto-categorization when importing `bookmarks.html`.
-- **🤖 Multi-AI Command Bar & Inline Streaming Copilot**
-  - Press `/` or `⌘K` to focus; press `Tab` to cycle between **Smart Go, Inline AI, Google, ChatGPT, Claude, Perplexity, DeepSeek, GitHub, and X**.
-  - **Inline Streaming AI**: Connect your local **Ollama (`http://127.0.0.1:11434`)** for free 100% offline streaming answers, or plug in any **OpenAI-compatible API** (DeepSeek, OpenRouter, OpenAI) stored strictly in your browser's `localStorage`.
-  - **✨ 1-Click AI Feed Briefing**: Summarize today's top tech & market headlines across active feeds in one click, or hover any headline for `✨ AI Explain`.
-- **🛠️ Raycast-Grade Instant Micro-Tools (No External Sites Needed)**
-  - **Safe Math Calculator**: `(47620 - 45800) / 45800 * 100` or `2^16` (MV3 CSP-safe recursive parser, zero `eval`)
-  - **Unix Timestamp Converter**: `ts`, `now`, or `ts 1797059955`
-  - **Base64 & URL Codec**: `b64 hello`, `b64d aGVsbG8=`, `url ...`, `urld ...`
-  - **Color Converter**: `#6366F1` ↔ `rgb(99, 102, 241)` with live color swatch
-  - **Token Contract Detector**: Paste any Solana or EVM (`0x...`) address for instant GMGN / DEX Screener lookup
-  - **Slash Commands**: `/ask <prompt>`, `/todo <note>`, `/focus 45`, `/theme cyber`, `/lang en`
-- **📡 Pluggable Multi-Source Intelligence Feeds (Zero API Key Required)**
-  - Mix and match any two live feeds side-by-side (or hide them for Zen mode):
-    - **AIHOT** (Live AI Hot Topics, Curated Scores & Daily Digest)
-    - **GitHub Trending** (Hottest new open-source repos filterable by `TypeScript`, `Python`, `Rust`, `Go`)
-    - **Hacker News** (Front Page & Latest via Algolia HN API)
-    - **EquationNews** (Real-time Crypto & TradFi market wire)
-    - **Custom RSS** (Any blog, Substack, or tech RSS feed)
-- **🟢 Localhost Service Radar & Head-Widgets**
-  - Monitor local dev & AI ports with live green pulsing indicators (`Ollama :11434`, `Vite :5173`, `Next.js :3000`, `FastAPI :8000`, `ComfyUI :8188`).
-  - Toggleable **24h Crypto Sparkline Pulse Strip**, **Worldwide Weather Capsule** (Open-Meteo Geocoding), **Focus Pomodoro Timer**, and **Slide-Over Scratchpad (`⌘.`)**.
-- **🎨 4 Crafted Themes & Cursor-Tracking 3D Spotlight**
-  - Instant switching between **Aurora** (Obsidian Glass), **Cyber** (OLED Neon HUD), **Mocha** (Catppuccin Mocha), and **Glacier** (VisionOS Light), plus custom wallpaper support, 3D tilt dock tiles, and drag-to-reorder pinned favorites.
-  - **Full Bilingual UI**: 1-click toggle between **English** and **简体中文**.
+## Development
 
----
+Run these from the repository root with Node 22+ and zip/unzip. The browser suite uses a disposable Chromium profile. Never point it at an existing profile.
 
-## 📦 Installation
+```sh
+node tests/core.cjs
+sh store/package.sh
+npm install --no-save --package-lock=false playwright-core
+npx playwright-core install chromium --no-shell
+node tests/browser.cjs
+```
 
-### Option 1: Chrome / Edge / Brave / Arc Extension (Recommended — Full Live Sync)
+Set TEST_ROOT to an absolute unpacked directory to verify a ZIP. Set CAPTURE=1 only in a source checkout to regenerate screenshots. Publish static Pages from the main branch root. The workflow tests and packages pushes. Matching v-prefixed version tags create draft releases.
 
-1. Clone or download this repository:
-   ```bash
-   git clone https://github.com/stvictor-ai/ai-browser-homepage.git
-   ```
-2. Open `chrome://extensions` in your browser and enable **Developer mode** (top-right).
-3. Click **Load unpacked** and select the `ai-browser-homepage` folder.
-4. Open a New Tab (`⌘T` / `Ctrl+T`) — you're live!
+### Adding a widget
 
-### Option 2: GitHub Pages / Static Web Demo (Zero Install)
+Add a hidden section as a direct child of .app and register it in a bundled JS file loaded between js/workspace.js and js/app.js. For example, for a section with id reading:
 
-1. Fork this repository on GitHub.
-2. Go to **Settings → Pages** and deploy from the `main` branch (or let the included GitHub Actions workflow deploy automatically).
-3. Set your published `https://stvictor-ai.github.io/ai-browser-homepage/` URL (or local `file:///.../index.html`) as your browser homepage.
+```js
+Workspace.register({id:'reading',selector:'#reading',zh:'阅读',en:'Reading'});
+```
 
----
+Use a unique lowercase ID, start hidden, respect local mode and pause work while hidden. Keep executable code bundled. Layout imports accept registered IDs only. Include the new widget in the core test count.
 
-## ⌨️ Keyboard Shortcuts
-
-| Shortcut | Action |
-| :--- | :--- |
-| `/` or `⌘K` / `Ctrl+K` | Focus the Command Bar |
-| `Tab` / `Shift+Tab` | Cycle search & AI engines |
-| `⌥1` – `⌥0` (`Alt+1..0`) | Launch pinned Quick Dock items `1` through `10` |
-| `⌘.` / `Ctrl+.` | Toggle Slide-Over Scratchpad |
-| `↑` / `↓` + `Enter` | Navigate & launch live bookmark matches |
-| `Esc` | Clear search or close active modal/drawer |
-
----
-
-## 🔒 Privacy Architecture
-
-- **100% Client-Side**: Zero analytics, zero telemetry, zero external tracking scripts, and zero backend servers.
-- **Local Storage Only**: Your bookmarks, notes, and optional LLM API keys never leave your browser (`localStorage`). When Chrome Sync is used in Extension mode, API keys are explicitly excluded from cloud sync.
-
----
-
-## 📄 License
-
-Released under the [MIT License](./LICENSE).
+[MIT](LICENSE)

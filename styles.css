@@ -821,3 +821,6 @@ button, input, textarea, select { font-family: inherit; color: inherit; }
 .command-tips,.bm-sub,.footer{color:var(--text-secondary)}
 @media(max-width:1100px){.dock-grid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}.bento-grid{grid-template-columns:repeat(min(var(--total),var(--columns),2),minmax(0,1fr))}}
 @media(max-width:720px){.bento-grid{grid-template-columns:minmax(0,1fr)}.topbar-right{gap:5px}.engine-bar{justify-content:start;flex-wrap:nowrap;overflow:auto}.command-tips{gap:6px}.kbd-hint{display:none}.section-head{gap:6px}.scene-tabs,.footer,.inline-ai-head{flex-wrap:wrap}.app{padding:12px}.dock-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.market-strip{overflow:auto}.search-input{min-width:0}}
+.engine-pill{white-space:nowrap;flex-shrink:0}
+.modal-actions{flex-wrap:wrap}
+@media(max-width:720px){.clock-group{align-items:center}.command-section{margin-block:18px}.theme-switcher{max-width:100%}.section-head>div{max-width:100%}.scene-tabs{gap:3px}.scene-tab{padding:5px 8px}.inline-ai-head>div{flex-wrap:wrap}.dock-grid .btn{grid-column:1/-1}}

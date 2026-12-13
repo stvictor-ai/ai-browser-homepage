@@ -26,7 +26,7 @@
             <span class="clock-sec" id="clockSec">00</span>
           </div>
           <div class="clock-meta">
-            <div class="clock-greeting" id="clockGreeting">CommandTab</div>
+            <div class="clock-greeting" id="clockGreeting">AI Browser Homepage</div>
             <div class="clock-date" id="clockDate">...</div>
           </div>
         </div>
@@ -216,11 +216,11 @@
 
     <!-- Footer -->
     <footer class="footer">
-      <span id="statsLabel">CommandTab</span>
+      <span id="statsLabel">AI Browser Homepage</span>
       <span data-i18n="footerPrivacy">零追踪 · 100% 本地隐私存储</span>
       <button type="button" id="importBookmarksBtn" data-i18n="footerImport">导入书签 HTML</button>
       <input type="file" id="importFileInput" accept=".html,.htm,.json" hidden />
-      <button id="undoLocal">↶ Undo · 恢复</button>
+      <button id="restoreChrome" hidden data-zh="恢复隐藏的 Chrome 书签" data-en="Show hidden Chrome links"></button><button id="undoLocal">↶ Undo · 恢复</button>
       <button type="button" id="exportBackupBtn" data-i18n="footerExport">导出 JSON 备份</button>
       <button type="button" id="resetPresetBtn" data-i18n="footerReset">切换/重置预设</button>
     </footer>
@@ -250,7 +250,7 @@
   <!-- Full Visual Settings Drawer -->
   <aside class="drawer" id="settingsDrawer">
     <div class="drawer-head">
-      <div class="drawer-title" data-i18n="settingsTitle">⚙️ CommandTab 全局设置</div>
+      <div class="drawer-title" data-i18n="settingsTitle">⚙️ AI Browser Homepage 全局设置</div>
       <button type="button" class="icon-btn" id="closeSettingsBtn" data-i18n="btnClose">关闭</button>
     </div>
     <div class="settings-body">
@@ -368,10 +368,10 @@
       </div>
       <div class="field">
         <label data-i18n="lblCategory">所属分组</label>
-        <select id="bmCatSelect"></select>
+        <select id="bmCatSelect"></select><input id="newGroup" maxlength="50" placeholder="或新建分组 / New group">
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn danger" id="bmDeleteBtn" style="display:none" data-i18n="btnDelete">删除</button>
+        <button type="button" id="hideChrome" class="btn" hidden data-zh="仅主页隐藏" data-en="Hide here"></button><button type="button" class="btn danger" id="bmDeleteBtn" style="display:none" data-i18n="btnDelete">删除</button>
         <button type="button" class="btn" id="bmCancelBtn" data-i18n="btnCancel">取消</button>
         <button type="submit" class="btn primary" data-i18n="btnSave">保存</button>
       </div>
@@ -381,7 +381,7 @@
   <!-- Onboarding / Role Preset Switcher Modal -->
   <div class="modal-backdrop" id="onboardingBackdrop">
     <div class="modal">
-      <div class="modal-title" data-i18n="onboardingTitle">✨ 欢迎使用 CommandTab · 选择你的初始工作台</div>
+      <div class="modal-title" data-i18n="onboardingTitle">✨ 欢迎使用 AI Browser Homepage · 选择你的初始工作台</div>
       <div style="font-size:13px;color:var(--text-secondary)" data-i18n="onboardingSub">零后端、零配置，随时可在右上角「设置」中自由开关任何模块或导入你自己的 Chrome 书签。</div>
       <div class="preset-grid" id="presetCardsGrid"></div>
       <div class="modal-actions">
@@ -399,7 +399,7 @@
         <strong>1. Full Live Chrome Sync (Manifest V3 Extension)</strong><br/>
         Open <code>chrome://extensions</code> → enable <strong>Developer mode</strong> → click <strong>Load unpacked</strong> and select this repository folder. Every bookmark you save with <code>⌘D / Ctrl+D</code> syncs automatically in real time!<br/><br/>
         <strong>2. Web / Standalone Quick-Save Bookmarklet</strong><br/>
-        Drag this button to your bookmarks bar to clip any webpage into CommandTab:
+        Drag this button to your bookmarks bar to clip any webpage into AI Browser Homepage:
         <div><a class="bookmarklet-chip" id="bookmarkletLink" href="#">★ Save to AI Browser Homepage</a></div>
       </div>
       <div class="modal-actions">
