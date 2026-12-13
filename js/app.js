@@ -21,13 +21,13 @@
     { name: 'London', nameZh: '伦敦', lat: 51.5072, lon: -0.1276 }
   ];
 
-  const initialPreset = window.ROLE_PRESETS.all_in_one;
+  const initialPreset = window.ROLE_PRESETS.minimal_zen;
   const browserLang = (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
 
   const DEFAULT_CONFIG = {
     lang: browserLang,
     theme: 'aurora',
-    presetId: 'all_in_one',
+    presetId: 'minimal_zen', localOnly:true, engines:[],
     engine: 'smart',
     showMarket: initialPreset.config.showMarket,
     marketSymbols: initialPreset.config.marketSymbols,
@@ -253,6 +253,7 @@
   function applyI18n() {
     window.__CURRENT_LANG__ = config.lang;
     document.documentElement.lang = config.lang === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-zh]').forEach(el=>el.textContent=tr(el.dataset.zh,el.dataset.en));
     document.title = window.t('appTitle');
     document.querySelectorAll('[data-i18n]').forEach(el => {
       el.textContent = window.t(el.getAttribute('data-i18n'));
@@ -274,7 +275,7 @@
       b.classList.toggle('active', b.dataset.themeId === config.theme);
     });
     const wp = document.getElementById('wallpaperLayer');
-    if (config.wallpaperUrl) {
+    if (config.wallpaperUrl && (config.wallpaperUrl.startsWith('data:image/jpeg;base64,') || (!config.localOnly && Library.web(config.wallpaperUrl)))) {
       wp.style.backgroundImage = `url("${CSS.escape ? config.wallpaperUrl.replace(/"/g, '') : config.wallpaperUrl}")`;
       wp.classList.add('active');
     } else {
@@ -285,7 +286,7 @@
 
   function renderLocalhostRadar() {
     const wrap = document.getElementById('localhostRadar');
-    const ports = config.localPorts || [];
+    const ports = config.localOnly ? [] : config.localPorts || [];
     wrap.innerHTML = ports.map((p, idx) => {
       const href = p.url || `http://127.0.0.1:${p.port}`;
       return `
@@ -300,7 +301,7 @@
   }
 
   function pingLocalhostRadar() {
-    if (document.hidden) return;
+    if (document.hidden || config.localOnly) return;
     (config.localPorts || []).forEach(async (p, idx) => {
       const dot = document.getElementById(`radarDot_${idx}`);
       if (!dot) return;
@@ -614,7 +615,7 @@
   async function loadFeedSlot(side, force = false) {
     const ticket = Symbol();
     state[side+'Request'] = ticket;
-    if (!config.showIntel) return;
+    if (!config.showIntel || config.localOnly) return;
     state.feedState[side].items = [];
     $(side+'FeedFoot').textContent = '';
     const srcId = side === 'left' ? config.leftFeed : config.rightFeed;
@@ -774,7 +775,7 @@
 
   async function refreshMarketStrip() {
     const strip = document.getElementById('marketStrip');
-    if (!config.showMarket || !config.marketSymbols?.length) {
+    if (config.localOnly || !config.showMarket || !config.marketSymbols?.length) {
       strip.classList.add('hidden');
       return;
     }
@@ -822,6 +823,8 @@
   }
 
   async function loadWeather(force = false) {
+    $('weatherCapsule').hidden = config.localOnly;
+    if (config.localOnly) return;
     const city = config.city || DEFAULT_CITY_LIST[0];
     const cacheKey = `wx_${city.lat}_${city.lon}`;
     if (!force) {
@@ -853,6 +856,7 @@
   }
 
   async function searchAndSetCity(query) {
+    if (config.localOnly) return toast(tr('请先关闭本地模式','Disable local mode first'));
     if (!query.trim()) return;
     try {
       const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.trim())}&count=1&language=${config.lang}`, { mode: 'cors', credentials: 'omit' });
@@ -937,6 +941,7 @@
       { id: 'perplexity', name: 'Perplexity', color: '#14B8A6', placeholder: 'Search with Perplexity...', url: q => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
       { id: 'deepseek', name: 'DeepSeek', color: '#38BDF8', placeholder: 'Open DeepSeek (auto-copies query)...', url: () => 'https://chat.deepseek.com/', copyFirst: true },
       { id: 'github', name: 'GitHub', color: '#A855F7', placeholder: 'Search GitHub repositories...', url: q => `https://github.com/search?q=${encodeURIComponent(q)}` },
+      ...config.engines.map((e,i)=>({id:'custom_'+i,name:e.name,placeholder:e.name+' …',color:'#14B8A6',url:q=>e.url.replace('{q}',encodeURIComponent(q))})),
       { id: 'x', name: 'X', color: '#94A3B8', placeholder: 'Search live posts on X...', url: q => `https://x.com/search?q=${encodeURIComponent(q)}&f=live` }
     ];
   }
@@ -1175,7 +1180,7 @@
             <div class="cat-title-wrap">
               <span class="cat-dot" style="background:${cat.accent};color:${cat.accent}"></span>
               <span class="cat-title">${escapeHtml(cTitle)}</span>
-              <span class="cat-en">${escapeHtml(cat.en || '')}</span>
+              <span class="cat-en">${escapeHtml(cat.remote ? 'Chrome' : cat.en || '')}</span>
             </div>
             <span class="cat-count">${cat.items.length}</span>
           </div>
@@ -1242,6 +1247,8 @@
   function applyPresetById(presetId) {
     const p = window.ROLE_PRESETS[presetId] || window.ROLE_PRESETS.all_in_one;
     config.presetId = p.id;
+    config.localOnly = !p.config.showMarket && !p.config.showIntel && !p.config.localPorts.length;
+    loadWeather();
     config.showMarket = p.config.showMarket;
     config.marketSymbols = [...p.config.marketSymbols];
     config.showIntel = p.config.showIntel;
@@ -1285,11 +1292,15 @@
       });
     };
     renderCards();
+    document.querySelector('[data-i18n="onboardingSub"]').textContent = tr('保留所有书签。极简和自由模式仅本地运行，其他模板会联网加载组件，并可能访问本机端口。','Bookmarks are preserved. Zen and Custom stay local. Other presets contact online services and may check localhost.');
     document.getElementById('onboardingBackdrop').classList.add('open');
   }
 
   function openSettingsDrawer() {
-    document.getElementById('setLangSelect').value = config.lang;
+    $('localOnly').checked = config.localOnly;
+    $('customEngines').value = config.engines.map(e=>e.name+' | '+e.url).join('\n');
+    $('wallFile').value = '';
+    $('setLangSelect').value = config.lang;
     document.getElementById('setCityInput').value = config.city?.name || '';
     document.getElementById('setShowMarketChk').checked = !!config.showMarket;
     document.getElementById('setMarketSymbolsInput').value = (config.marketSymbols || []).join(',');
@@ -1350,11 +1361,21 @@
     const sec = document.getElementById('intelSection');
     const btn = document.getElementById('toggleIntelBtn');
     btn.classList.toggle('active-toggle', !!config.showIntel);
-    sec.classList.toggle('hidden', !config.showIntel || state.scene === 'ops');
+    sec.classList.toggle('hidden', config.localOnly || !config.showIntel || state.scene === 'ops');
   }
 
   function openBookmarkModal(catId = null, itemId = null, prefill = null) {
-    const select = document.getElementById('bmCatSelect');
+    const select = $('bmCatSelect');
+    const remote = chromeGroups().find(c=>c.id===catId)?.items.find(i=>i.id===itemId);
+    $('writeChrome').checked = !!remote;
+    $('writeChrome').disabled = !!remote;
+    $('writeChrome').parentElement.hidden = !IS_CHROME_EXT || (!!itemId && !remote);
+    $('writeChrome').onchange = () => {
+      select.parentElement.hidden = $('writeChrome').checked;
+      $('bmSubInput').parentElement.hidden = $('writeChrome').checked;
+    };
+    $('writeChrome').onchange();
+    $('bmDeleteBtn').textContent = remote ? tr('删除 Chrome 原件','Delete from Chrome') : window.t('btnDelete');
     select.innerHTML = localGroups().map(c =>
       `<option value="${escapeHtml(c.id)}">${escapeHtml(config.lang === 'zh' ? (c.nameZh || c.name) : c.name)}</option>`
     ).join('');
@@ -1410,6 +1431,11 @@
     updateIntelVisibility();
     setInterval(updateClock, 1000);
     setInterval(pingLocalhostRadar, 18000);
+    document.addEventListener('visibilitychange',()=>{ if (!document.hidden) pingLocalhostRadar(); });
+    if (!localStorage.getItem('homepage_welcome') && !localStorage.getItem(STORAGE_KEYS.config)) {
+      openOnboardingModal();
+      localStorage.setItem('homepage_welcome','1');
+    }
 
     // Dynamic Bookmarklet (zero hardcoded personal file paths!)
     const baseHref = location.href.split('?')[0].split('#')[0];
@@ -1424,7 +1450,7 @@
 
     if (IS_CHROME_EXT) {
       await syncFromChromeBookmarks(false);
-      syncChromeHistoryHot();
+      // History access is requested only on demand.
       chrome.bookmarks.onCreated.addListener(() => syncFromChromeBookmarks(true));
       chrome.bookmarks.onRemoved.addListener(() => syncFromChromeBookmarks(false));
       chrome.bookmarks.onChanged.addListener(() => syncFromChromeBookmarks(false));
@@ -1508,6 +1534,7 @@
 
     // Intelligence Stream controls
     document.getElementById('toggleIntelBtn').addEventListener('click', () => {
+      if (config.localOnly) return openSettingsDrawer();
       config.showIntel = !config.showIntel;
       saveConfig();
       updateIntelVisibility();
@@ -1707,6 +1734,8 @@
         document.querySelectorAll('.dock-tab').forEach(t => t.classList.remove('active'));
         tab.classList.add('active');
         state.dockMode = tab.dataset.dockMode;
+        if (IS_CHROME_EXT && state.dockMode === 'frequent' && chrome.permissions)
+          chrome.permissions.request({permissions:['history']}).then(ok=>{if(ok) syncChromeHistoryHot();}).catch(()=>{});
         renderDock();
       });
     });
@@ -1767,7 +1796,30 @@
       }
     });
 
-    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+    $('saveSettingsBtn').addEventListener('click', async () => {
+      const engines = $('customEngines').value.split('\n').filter(x=>x.trim()).map(line=>{
+        const [name,url] = line.split('|').map(x=>x.trim());
+        return {name,url};
+      });
+      if (engines.some(e=>!e.name || !Library.web(e.url) || !e.url.includes('{q}'))) return toast('Name | https://example.org/?q={q}');
+      const file = $('wallFile').files[0];
+      let wallpaper = $('setWallpaperInput').value.trim();
+      if (file) {
+        try {
+          const img = await createImageBitmap(file);
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1,1920/Math.max(img.width,img.height));
+          canvas.width = img.width*scale;
+          canvas.height = img.height*scale;
+          canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+          img.close();
+          wallpaper = canvas.toDataURL('image/jpeg',0.75);
+          if (wallpaper.length>1800000) return toast('Image too large');
+        } catch { return toast('Invalid image'); }
+      }
+      config.localOnly = $('localOnly').checked;
+      config.engines = engines;
+      if (!getEngines().some(e=>e.id===config.engine)) config.engine='smart';
       config.lang = document.getElementById('setLangSelect').value;
       config.showMarket = document.getElementById('setShowMarketChk').checked;
       const syms = document.getElementById('setMarketSymbolsInput').value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
@@ -1778,7 +1830,9 @@
       config.aiEndpoint = document.getElementById('setAiEndpointInput').value.trim();
       config.aiModel = document.getElementById('setAiModelInput').value.trim();
       config.aiKey = document.getElementById('setAiKeyInput').value.trim();
-      config.wallpaperUrl = document.getElementById('setWallpaperInput').value.trim();
+      config.wallpaperUrl = wallpaper;
+      renderLocalhostRadar();
+      loadWeather();
 
       saveConfig();
       applyThemeAndWallpaper();
@@ -1804,6 +1858,18 @@
       if (!Library.web(url)) return toast('HTTP(S) only');
       const subtitle = document.getElementById('bmSubInput').value.trim() || getHost(url);
 
+      if (IS_CHROME_EXT && $('writeChrome').checked) {
+        const item = chromeGroups().find(c=>c.id===oldCatId)?.items.find(i=>i.id===oldItemId);
+        if (oldItemId && !item) return toast('Refresh Chrome');
+        if (item && !confirm(tr('更新 Chrome 中的原书签？','Update original in Chrome?'))) return;
+        try {
+          if (item) await chrome.bookmarks.update(item.chromeId,{title,url});
+          else await chrome.bookmarks.create({title,url});
+          await syncFromChromeBookmarks();
+          $('bmModalBackdrop').classList.remove('open');
+        } catch(err) { toast(err.message); }
+        return;
+      }
       let existing = null;
       if (oldCatId && oldItemId) {
         const oc = state.categories.find(c => c.id === oldCatId);
@@ -1824,9 +1890,19 @@
       document.getElementById('bmModalBackdrop').classList.remove('open');
     });
 
-    document.getElementById('bmDeleteBtn').addEventListener('click', () => {
+    document.getElementById('bmDeleteBtn').addEventListener('click', async () => {
       const cat = state.categories.find(c => c.id === document.getElementById('bmEditCatId').value);
       const id = document.getElementById('bmEditItemId').value;
+      if (cat?.remote) {
+        const item = cat.items.find(i=>i.id===id);
+        if (!item || !confirm(tr('从 Chrome 永久删除？主页撤销无法恢复。','Delete from Chrome? Local undo cannot restore this.')+'\n'+item.title)) return;
+        try {
+          await chrome.bookmarks.remove(item.chromeId);
+          await syncFromChromeBookmarks();
+          $('bmModalBackdrop').classList.remove('open');
+        } catch(err) { toast(err.message); }
+        return;
+      }
       if (cat) {
         cat.items = cat.items.filter(i => i.id !== id);
         saveData();

@@ -252,6 +252,11 @@
     </div>
     <div class="settings-body">
       <div class="settings-group">
+        <label class="check-row"><span data-zh="本地模式 · 停止联网组件和端口检测" data-en="Local only · disable online widgets and radar"></span><input type="checkbox" id="localOnly"></label>
+        <small data-zh="关闭后天气和已启用组件会联网。RSS 地址会发给 rss2json。搜索和打开链接由你主动触发。" data-en="When off, weather and enabled widgets go online. RSS URLs go to rss2json. Searches and links are user-initiated."></small>
+        <label class="field"><span data-zh="自定义搜索 · 每行一个" data-en="Search engines · one per line"></span><textarea rows="3" id="customEngines" placeholder="Bing | https://www.bing.com/search?q={q}"></textarea></label>
+      </div>
+      <div class="settings-group">
         <div class="settings-sec-title" data-i18n="setSecGeneral">通用与角色模板</div>
         <div class="field">
           <label data-i18n="setLang">界面语言 / Language</label>
@@ -329,7 +334,7 @@
         <div class="settings-sec-title" data-i18n="setSecAppearance">外观与自定义壁纸</div>
         <div class="field">
           <label data-i18n="setWallpaper">自定义背景壁纸 URL</label>
-          <input type="url" id="setWallpaperInput" placeholder="https://images.unsplash.com/..." />
+          <input type="file" id="wallFile" accept="image/jpeg,image/png,image/webp"><input type="url" id="setWallpaperInput" placeholder="https://images.unsplash.com/..." />
         </div>
       </div>
     </div>
@@ -345,7 +350,7 @@
       <div class="modal-title" id="bmModalTitle" data-i18n="modalAddTitle">添加书签</div>
       <input type="hidden" id="bmEditCatId" />
       <input type="hidden" id="bmEditItemId" />
-      <input type="hidden" id="bmChromeId" />
+      <label class="check-row"><span data-zh="写入 Chrome 书签" data-en="Write to Chrome bookmarks"></span><input type="checkbox" id="writeChrome"></label><input type="hidden" id="bmChromeId" />
       <div class="field">
         <label data-i18n="lblName">名称</label>
         <input type="text" id="bmTitleInput" required />

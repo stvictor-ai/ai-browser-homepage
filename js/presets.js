@@ -178,6 +178,11 @@
     }
   };
 
+  const presets = window.ROLE_PRESETS;
+  presets.developer = {...structuredClone(presets.ai_builder),id:'developer',icon:'⌘',titleZh:'开发者',titleEn:'Developer',descZh:'GitHub、Hacker News 与本机开发端口。',descEn:'GitHub, Hacker News and localhost services.'};
+  Object.assign(presets.developer.config,{leftFeed:'github',rightFeed:'hn',localPorts:presets.all_in_one.config.localPorts});
+  presets.custom = {...structuredClone(presets.minimal_zen),id:'custom',icon:'＋',titleZh:'自由布局',titleEn:'Custom',descZh:'从本地模式开始，自选组件和排列。',descEn:'Start offline and arrange your own widgets.'};
+
   window.LOCAL_PORT_PRESETS = [
     { name: 'Ollama', port: 11434 },
     { name: 'Vite', port: 5173 },
