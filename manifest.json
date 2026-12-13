@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AI Browser Homepage — DIY AI 浏览器主页",
   "short_name": "AI Homepage",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "A customizable new tab with bookmarks, search, optional feeds and AI assistance.",
   "chrome_url_overrides": {
     "newtab": "index.html"

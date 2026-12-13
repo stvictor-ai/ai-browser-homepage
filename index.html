@@ -45,7 +45,7 @@
         <div class="localhost-radar" id="localhostRadar"></div>
       </div>
 
-      <div class="topbar-right">
+      <div class="topbar-right"><button class="icon-btn" id="openStudio" data-zh="⊞ 布局" data-en="⊞ Layout"></button>
         <button type="button" class="hud-capsule" id="syncStatusCapsule">
           <span class="status-dot" id="syncStatusDot"></span>
           <span id="syncStatusText">Sync</span>
@@ -210,6 +210,8 @@
     </section>
 
     <!-- Main Bento Workspace -->
+    <section id="zones" hidden></section>
+    <section id="focus" hidden><strong data-zh="今日重点" data-en="Daily focus"></strong><input class="search-input" id="dailyGoal" maxlength="180" placeholder="…"></section>
     <main class="bento-grid" id="bentoGrid"></main>
 
     <!-- Footer -->
@@ -412,6 +414,17 @@
   <script src="js/presets.js"></script>
   <script src="js/tools.js"></script>
   <script src="js/library.js"></script>
+  <dialog id="studio">
+    <header><strong data-zh="工作台布局" data-en="Workspace layout"></strong><button class="icon-btn" id="studioClose" data-zh="完成" data-en="Done"></button></header>
+    <p data-zh="拖动调整顺序。天气、行情和资讯需在设置中启用联网。" data-en="Drag to reorder. Enable online services in Settings for weather, markets and feeds."></p>
+    <div id="widgets"></div>
+    <label><span data-zh="书签列数" data-en="Columns"></span><input id="columns" type="range" min="1" max="4"><output></output></label>
+    <label><span data-zh="卡片间距" data-en="Spacing"></span><input id="scale" type="range" min="80" max="130"><output></output></label>
+    <label><span data-zh="不透明度" data-en="Opacity"></span><input id="opacity" type="range" min="20" max="100"><output></output></label>
+    <p data-zh="模板只分享配色、布局和组件开关。" data-en="Templates share theme, layout and widget visibility only."></p>
+    <footer><button class="btn" id="studioSettings" data-zh="设置" data-en="Settings"></button><button id="resetLayout" class="btn" data-zh="还原" data-en="Reset"></button><label class="btn"><span data-zh="导入模板" data-en="Import"></span><input id="readLayout" type="file" accept=".json" hidden></label><button id="shareLayout" class="btn primary" data-zh="分享模板" data-en="Export"></button></footer>
+  </dialog>
+  <script src="js/workspace.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

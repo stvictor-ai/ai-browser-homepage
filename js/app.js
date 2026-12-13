@@ -220,7 +220,8 @@
     if (icon) {
       return `<img src="${escapeHtml(icon)}" alt="" data-fallback-ch="${ch}" loading="lazy" />`;
     }
-    return `<span style="font-size:12px;font-weight:700;color:var(--accent)">${ch}</span>`;
+    const hue = [...getHost(item.url)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,0);
+    return `<span class="mono-icon" style="--h:${hue}">${ch}</span>`;
   }
 
   function attachImgFallbacks(root) {
@@ -1187,6 +1188,7 @@
       }).slice(0, 10);
     }
 
+    grid.style.setProperty('--count',Math.max(1,items.length));
     grid.innerHTML = items.map((item, idx) => {
       const v = item.visitCount || state.visits[item.id]?.count || 0;
       const hotkey = idx < 9 ? `⌥${idx + 1}` : (idx === 9 ? '⌥0' : '');
@@ -1267,6 +1269,7 @@
   function renderBento() {
     const grid = document.getElementById('bentoGrid');
     const visible = state.categories.filter(c => state.scene === 'all' || c.scene === state.scene);
+    grid.style.setProperty('--total',Math.max(1,visible.length));
     grid.innerHTML = visible.map(cat => {
       const cTitle = config.lang === 'zh' ? (cat.nameZh || cat.name) : cat.name;
       return `
@@ -1520,6 +1523,7 @@
   // 8. Bootstrap & Event Listeners
   // ==========================================
   document.addEventListener('DOMContentLoaded', async () => {
+    state.workspace = Workspace.init({config,save:saveConfig,tr,toast,theme:applyThemeAndWallpaper,settings:openSettingsDrawer});
     applyThemeAndWallpaper();
     applyI18n();
     initCursorSpotlight();
@@ -1604,6 +1608,8 @@
     document.getElementById('applyOnboardingBtn').addEventListener('click', () => {
       applyPresetById(state.selectedOnboardingPreset);
       document.getElementById('onboardingBackdrop').classList.remove('open');
+      applyThemeAndWallpaper();
+      if (config.presetId==='custom') state.workspace.open();
       toast('✨ Workspace Updated');
     });
 
